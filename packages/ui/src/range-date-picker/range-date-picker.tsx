@@ -280,7 +280,7 @@ function RangeDropdownContent({
               type="button"
               aria-label={t("common.previousMonth")}
               onClick={() => setLeftMonth((prev) => addMonth(prev, -1))}
-              className="flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted)"
+              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted)"
             >
               <ChevronIcon direction="left" />
             </button>
@@ -295,7 +295,7 @@ function RangeDropdownContent({
               type="button"
               aria-label={t("common.nextMonth")}
               onClick={() => setLeftMonth((prev) => addMonth(prev, 1))}
-              className="flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted)"
+              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted)"
             >
               <ChevronIcon direction="right" />
             </button>
@@ -304,7 +304,7 @@ function RangeDropdownContent({
               type="button"
               aria-label={t("common.nextMonth")}
               onClick={() => setLeftMonth((prev) => addMonth(prev, 1))}
-              className="flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted) sm:invisible"
+              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted) sm:invisible"
             >
               <ChevronIcon direction="right" />
             </button>
@@ -336,7 +336,7 @@ function RangeDropdownContent({
                 type="button"
                 onClick={() => selectDate(date)}
                 className={cn(
-                  "h-8 rounded-md text-xs transition-colors sm:h-8 sm:text-sm",
+                  "cursor-pointer h-8 rounded-md text-xs transition-colors sm:h-8 sm:text-sm",
                   selected && "bg-(--color-brand) font-semibold text-white",
                   !selected &&
                     inRange &&
@@ -379,7 +379,7 @@ function RangeDropdownContent({
               type="button"
               onClick={() => selectQuick(type)}
               className={cn(
-                "min-h-8 rounded-lg px-2 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors cursor-pointer",
+                "cursor-pointer min-h-8 rounded-lg px-2 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors",
                 getQuickActive(type, tempStart, tempEnd)
                   ? "bg-(--color-brand)/10 text-(--color-brand)"
                   : "bg-(--color-surface-muted)/55 text-(--color-text-muted) hover:bg-(--color-surface-muted) hover:text-(--color-text)",
@@ -405,7 +405,7 @@ function RangeDropdownContent({
               syncTempFromValue();
               close?.();
             }}
-            className="h-8 rounded-lg px-3 text-xs font-medium text-(--color-text-muted) hover:bg-(--color-surface-muted)"
+            className="cursor-pointer h-8 rounded-lg px-3 text-xs font-medium text-(--color-text-muted) hover:bg-(--color-surface-muted)"
           >
             {t("common.cancel")}
           </button>
@@ -413,7 +413,7 @@ function RangeDropdownContent({
             type="button"
             disabled={quickType !== "all_time" && (!tempStart || !tempEnd)}
             onClick={apply}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-(--color-brand) px-3 text-xs font-semibold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer inline-flex h-8 items-center gap-1.5 rounded-lg bg-(--color-brand) px-3 text-xs font-semibold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <CheckIcon />
             {t("common.apply")}

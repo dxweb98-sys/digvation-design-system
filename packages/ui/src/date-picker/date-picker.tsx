@@ -392,7 +392,7 @@ function TimePickerPopover({
             event.stopPropagation();
             onCancel();
           }}
-          className="h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-3 text-xs font-medium text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
+          className="cursor-pointer h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-3 text-xs font-medium text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
         >
           {t("common.cancel")}
         </button>
@@ -410,7 +410,7 @@ function TimePickerPopover({
             event.stopPropagation();
             confirm();
           }}
-          className="h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-(--color-brand) px-3 text-xs font-semibold text-(--color-brand-foreground) shadow-none hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-(--color-brand) px-3 text-xs font-semibold text-(--color-brand-foreground) shadow-none hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {t("common.apply")}
         </button>
@@ -565,7 +565,7 @@ function DatePickerContent({
               type="button"
               aria-label={t("common.previousMonth")}
               onClick={() => move(-1)}
-              className="flex size-8 appearance-none items-center justify-center rounded-(--radius-menu-item) border-0 bg-transparent text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
+              className="cursor-pointer flex size-8 appearance-none items-center justify-center rounded-(--radius-menu-item) border-0 bg-transparent text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
             >
               <ChevronLeftIcon />
             </button>
@@ -578,7 +578,7 @@ function DatePickerContent({
               type="button"
               aria-label={t("common.nextMonth")}
               onClick={() => move(1)}
-              className="flex size-8 appearance-none items-center justify-center rounded-(--radius-menu-item) border-0 bg-transparent text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
+              className="cursor-pointer flex size-8 appearance-none items-center justify-center rounded-(--radius-menu-item) border-0 bg-transparent text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
             >
               <ChevronRightIcon />
             </button>
@@ -618,7 +618,7 @@ function DatePickerContent({
                     disabled={outside}
                     onClick={() => selectDate(day)}
                     className={cn(
-                      "aspect-square w-full appearance-none rounded-(--radius-control) border-0 bg-transparent text-sm shadow-none transition-colors hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-30",
+                      "cursor-pointer aspect-square w-full appearance-none rounded-(--radius-control) border-0 bg-transparent text-sm shadow-none transition-colors hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-30",
                       selected &&
                         "bg-(--color-brand) font-medium text-(--color-brand-foreground) hover:bg-(--color-brand)",
                     )}
@@ -669,7 +669,7 @@ function DatePickerContent({
                   event.stopPropagation();
                   setTimePopoverOpen((open) => !open);
                 }}
-                className="mt-3 flex h-10 w-full appearance-none items-center justify-center gap-2 rounded-(--radius-control) border border-(--color-border) bg-(--color-surface) px-3 text-sm font-medium text-(--color-text) shadow-none transition-colors hover:bg-(--color-surface-muted) focus:outline-none focus:ring-2 focus:ring-(--color-brand)/20"
+                className="cursor-pointer mt-3 flex h-10 w-full appearance-none items-center justify-center gap-2 rounded-(--radius-control) border border-(--color-border) bg-(--color-surface) px-3 text-sm font-medium text-(--color-text) shadow-none transition-colors hover:bg-(--color-surface-muted) focus:outline-none focus:ring-2 focus:ring-(--color-brand)/20"
               >
                 <ClockIcon />
                 {draftTime ? "Ubah waktu" : "Pilih waktu"}
@@ -690,7 +690,7 @@ function DatePickerContent({
               type="button"
               disabled={todayDisabled}
               onClick={selectToday}
-              className="h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-2 text-xs font-medium text-(--color-brand) shadow-none hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-2 text-xs font-medium text-(--color-brand) shadow-none hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t("datePicker.today")}
             </button>
@@ -700,7 +700,7 @@ function DatePickerContent({
                 <button
                   type="button"
                   onClick={() => close?.()}
-                  className="h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-3 text-xs font-medium text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
+                  className="cursor-pointer h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-3 text-xs font-medium text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
                 >
                   {t("common.cancel")}
                 </button>
@@ -709,7 +709,7 @@ function DatePickerContent({
                   type="button"
                   disabled={!canApply}
                   onClick={applyDateTime}
-                  className="h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-(--color-brand) px-3 text-xs font-semibold text-(--color-brand-foreground) shadow-none hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer h-8 appearance-none rounded-(--radius-menu-item) border-0 bg-(--color-brand) px-3 text-xs font-semibold text-(--color-brand-foreground) shadow-none hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t("common.apply")}
                 </button>
@@ -819,7 +819,7 @@ export function DDatePicker({
                   onChange?.("");
                   onClear?.();
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 appearance-none rounded-md border-0 bg-transparent p-1 text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
+                className="cursor-pointer absolute right-2 top-1/2 -translate-y-1/2 appearance-none rounded-(--radius-menu-item) border-0 bg-transparent p-1 text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
               >
                 <ClearIcon />
               </button>

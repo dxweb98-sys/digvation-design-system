@@ -1,7 +1,14 @@
-import { createContext, useContext, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
 
-import { cn } from '../cn';
-import { ChevronDownIcon } from '../internal/icons';
+import { cn } from "../cn";
+import { ChevronDownIcon } from "../internal/icons";
 
 type AccordionContextValue = {
   open: string[];
@@ -14,7 +21,7 @@ const AccordionContext = createContext<AccordionContextValue | null>(null);
 
 function useAccordion() {
   const context = useContext(AccordionContext);
-  if (!context) throw new Error('DAccordionItem must be inside <DAccordion>.');
+  if (!context) throw new Error("DAccordionItem must be inside <DAccordion>.");
   return context;
 }
 
@@ -24,10 +31,10 @@ function useAccordion() {
  * card      = one bordered surface with separators inside
  * separated = each item is its own bordered surface
  */
-export type AccordionVariant = 'default' | 'separator' | 'card' | 'separated';
+export type AccordionVariant = "default" | "separator" | "card" | "separated";
 
 export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
-  type?: 'single' | 'multiple';
+  type?: "single" | "multiple";
   value?: string[];
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
@@ -35,11 +42,11 @@ export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function DAccordion({
-  type = 'single',
+  type = "single",
   value,
   defaultValue = [],
   onValueChange,
-  variant = 'default',
+  variant = "default",
   className,
   ...props
 }: AccordionProps) {
@@ -50,7 +57,7 @@ export function DAccordion({
   const toggle = (itemValue: string) => {
     const next = current.includes(itemValue)
       ? current.filter((item) => item !== itemValue)
-      : type === 'multiple'
+      : type === "multiple"
         ? [...current, itemValue]
         : [itemValue];
     if (value === undefined) setInternal(next);
@@ -58,13 +65,16 @@ export function DAccordion({
   };
 
   return (
-    <AccordionContext.Provider value={{ open: current, toggle, baseId, variant }}>
+    <AccordionContext.Provider
+      value={{ open: current, toggle, baseId, variant }}
+    >
       <div
         data-ds-component="accordion"
         data-accordion-variant={variant}
         className={cn(
-          variant === 'card' && 'overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)]',
-          variant === 'separated' && 'space-y-2',
+          variant === "card" &&
+            "overflow-hidden rounded-(--radius-card) border border-(--color-border) bg-(--color-surface)",
+          variant === "separated" && "space-y-2",
           className,
         )}
         {...props}
@@ -73,26 +83,40 @@ export function DAccordion({
   );
 }
 
-export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+export interface AccordionItemProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "title"
+> {
   value: string;
   title: ReactNode;
   disabled?: boolean;
 }
 
-export function DAccordionItem({ value, title, disabled, className, children, ...props }: AccordionItemProps) {
+export function DAccordionItem({
+  value,
+  title,
+  disabled,
+  className,
+  children,
+  ...props
+}: AccordionItemProps) {
   const context = useAccordion();
   const open = context.open.includes(value);
-  const id = `${context.baseId}-${value.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+  const id = `${context.baseId}-${value.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
   const triggerId = `${id}-trigger`;
   const contentId = `${id}-content`;
 
   return (
     <div
       className={cn(
-        context.variant === 'separator' && 'border-b border-[var(--color-border)] last:border-b-0',
-        context.variant === 'card' && 'border-b border-[var(--color-border)] px-4 last:border-b-0',
-        context.variant === 'separated' && 'overflow-hidden rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4',
-        (context.variant === 'default' || context.variant === 'separator') && 'px-0',
+        context.variant === "separator" &&
+          "border-b border-(--color-border) last:border-b-0",
+        context.variant === "card" &&
+          "border-b border-(--color-border) px-4 last:border-b-0",
+        context.variant === "separated" &&
+          "overflow-hidden rounded-(--radius-control) border border-(--color-border) bg-(--color-surface) px-4",
+        (context.variant === "default" || context.variant === "separator") &&
+          "px-0",
         className,
       )}
       {...props}
@@ -104,12 +128,15 @@ export function DAccordionItem({ value, title, disabled, className, children, ..
         aria-expanded={open}
         aria-controls={contentId}
         onClick={() => context.toggle(value)}
-        className="group flex w-full appearance-none items-center justify-between gap-4 border-0 bg-transparent py-3 text-left text-sm font-medium text-[var(--color-text)] outline-none transition-colors duration-150 hover:text-[var(--color-brand)] focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]/25 disabled:cursor-not-allowed disabled:opacity-40"
+        className="group flex w-full appearance-none items-center justify-between gap-4 border-0 bg-transparent py-3 text-left text-sm font-medium text-(--color-text) outline-none transition-colors duration-150 hover:text-(--color-brand) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <span>{title}</span>
         <ChevronDownIcon
           size={17}
-          className={cn('shrink-0 text-[var(--color-text-muted)] transition-transform duration-200 ease-out group-hover:text-current', open && 'rotate-180')}
+          className={cn(
+            "shrink-0 text-(--color-text-muted) transition-transform duration-200 ease-out group-hover:text-current",
+            open && "rotate-180",
+          )}
         />
       </button>
       <div
@@ -118,12 +145,14 @@ export function DAccordionItem({ value, title, disabled, className, children, ..
         aria-labelledby={triggerId}
         aria-hidden={!open}
         className={cn(
-          'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
-          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+          "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="pb-4 text-sm leading-relaxed text-[var(--color-text-muted)]">{children}</div>
+          <div className="pb-4 text-sm leading-relaxed text-(--color-text-muted)">
+            {children}
+          </div>
         </div>
       </div>
     </div>

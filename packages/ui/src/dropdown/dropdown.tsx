@@ -5,16 +5,16 @@ import {
   useRef,
   useState,
   type ReactNode,
-} from 'react';
-import { createPortal } from 'react-dom';
+} from "react";
+import { createPortal } from "react-dom";
 
-import { cn } from '../cn';
+import { cn } from "../cn";
 import {
   useFloatingPosition,
   type FloatingPlacement,
   type FloatingScrollBehavior,
-} from '../internal/floating/use-floating-position';
-import { DropdownContext } from './dropdown-context';
+} from "../internal/floating/use-floating-position";
+import { DropdownContext } from "./dropdown-context";
 
 export interface DropdownProps {
   trigger: (context: { open: boolean }) => ReactNode;
@@ -26,7 +26,7 @@ export interface DropdownProps {
   closeOnEsc?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  contentRole?: 'listbox' | 'menu' | 'dialog';
+  contentRole?: "listbox" | "menu" | "dialog";
   className?: string;
   contentClassName?: string;
   /** Disable the generic vertical panel padding when a component owns its inner spacing. */
@@ -41,21 +41,21 @@ export interface DropdownProps {
 export function DDropdown({
   trigger,
   children,
-  placement = 'bottom-start',
+  placement = "bottom-start",
   matchWidth = false,
   onClose,
   closeOnItemClick = false,
   closeOnEsc = true,
   open: controlledOpen,
   onOpenChange,
-  contentRole = 'menu',
+  contentRole = "menu",
   className,
   contentClassName,
   contentPadding = true,
   offset = 6,
   minWidth = 140,
   viewportPadding = 8,
-  scrollBehavior = 'reposition',
+  scrollBehavior = "reposition",
 }: DropdownProps) {
   const referenceRef = useRef<HTMLDivElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
@@ -64,7 +64,7 @@ export function DDropdown({
 
   const setOpen = useCallback(
     (next: boolean | ((current: boolean) => boolean)) => {
-      const resolved = typeof next === 'function' ? next(open) : next;
+      const resolved = typeof next === "function" ? next(open) : next;
       if (controlledOpen === undefined) setUncontrolledOpen(resolved);
       onOpenChange?.(resolved);
     },
@@ -94,16 +94,20 @@ export function DDropdown({
     if (!open) return;
     const outside = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (!referenceRef.current?.contains(target) && !floatingRef.current?.contains(target)) close();
+      if (
+        !referenceRef.current?.contains(target) &&
+        !floatingRef.current?.contains(target)
+      )
+        close();
     };
     const escape = (event: KeyboardEvent) => {
-      if (closeOnEsc && event.key === 'Escape') close();
+      if (closeOnEsc && event.key === "Escape") close();
     };
-    document.addEventListener('mousedown', outside);
-    document.addEventListener('keydown', escape);
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("keydown", escape);
     return () => {
-      document.removeEventListener('mousedown', outside);
-      document.removeEventListener('keydown', escape);
+      document.removeEventListener("mousedown", outside);
+      document.removeEventListener("keydown", escape);
     };
   }, [close, closeOnEsc, open]);
 
@@ -114,7 +118,7 @@ export function DDropdown({
       <div
         ref={referenceRef}
         data-ds-component="dropdown-trigger"
-        className={cn('inline-block', matchWidth && 'w-full', className)}
+        className={cn("inline-block", matchWidth && "w-full", className)}
         onClick={(event) => {
           if (event.defaultPrevented) return;
           event.stopPropagation();
@@ -122,9 +126,10 @@ export function DDropdown({
         }}
         onKeyDown={(event) => {
           if (event.defaultPrevented) return;
-          if (event.key === 'Enter' || event.key === ' ') {
+          if (event.key === "Enter" || event.key === " ") {
             const target = event.target as HTMLElement;
-            if (target.tagName === 'BUTTON' || target.tagName === 'INPUT') return;
+            if (target.tagName === "BUTTON" || target.tagName === "INPUT")
+              return;
             event.preventDefault();
             event.stopPropagation();
             setOpen((value) => !value);
@@ -133,7 +138,7 @@ export function DDropdown({
       >
         {trigger({ open })}
       </div>
-      {open && typeof document !== 'undefined'
+      {open && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={floatingRef}
@@ -142,17 +147,22 @@ export function DDropdown({
               style={style}
               data-ds-component="dropdown"
               data-ds-surface="floating"
-              data-positioned={positioned ? 'true' : 'false'}
+              data-positioned={positioned ? "true" : "false"}
               data-scroll-behavior={scrollBehavior}
               onClick={(event) => {
                 if (!closeOnItemClick) return;
                 const target = event.target as HTMLElement;
-                if (target.closest("button, [role='option'], [role='menuitem'], a")) close();
+                if (
+                  target.closest(
+                    "button, [role='option'], [role='menuitem'], a",
+                  )
+                )
+                  close();
               }}
               className={cn(
-                'z-[9999] min-w-[140px] overflow-hidden rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-lg)] outline-none',
-                contentPadding && 'py-1',
-                positioned && 'animate-[dropdown-in_150ms_ease-out]',
+                "z-9999 min-w-35 overflow-hidden rounded-(--radius-panel) border border-(--color-border) bg-(--color-surface) shadow-(--shadow-lg) outline-none",
+                contentPadding && "py-1",
+                positioned && "animate-[dropdown-in_150ms_ease-out]",
                 contentClassName,
               )}
             >
@@ -165,4 +175,7 @@ export function DDropdown({
   );
 }
 
-export type { FloatingPlacement, FloatingScrollBehavior } from '../internal/floating/use-floating-position';
+export type {
+  FloatingPlacement,
+  FloatingScrollBehavior,
+} from "../internal/floating/use-floating-position";
