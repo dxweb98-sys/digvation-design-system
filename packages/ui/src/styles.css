@@ -147,9 +147,9 @@
  * `cursor-not-allowed` styling.
  */
 :where([data-ds-component] button:not(:disabled):not([aria-disabled='true'])),
-:where([data-ds-component] [role='button']:not([aria-disabled='true'])),
-:where([data-ds-component] [role='option']:not([aria-disabled='true'])),
-:where([data-ds-component] [role='menuitem']:not([aria-disabled='true'])),
+:where([data-ds-component] [role='button']:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='option']:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='menuitem']:not(:disabled):not([aria-disabled='true'])),
 :where([data-ds-component] [role='tab']:not(:disabled):not([aria-disabled='true'])),
 :where([data-ds-component] [role='switch']:not(:disabled):not([aria-disabled='true'])),
 :where([data-ds-component] [role='checkbox']:not(:disabled):not([aria-disabled='true'])),
