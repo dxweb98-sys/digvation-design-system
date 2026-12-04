@@ -1,12 +1,23 @@
-import { createContext, useContext, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
-import { cn } from '../cn';
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
+import { cn } from "../cn";
 
-type TabsContextValue = { value: string; setValue: (value: string) => void; baseId: string };
+type TabsContextValue = {
+  value: string;
+  setValue: (value: string) => void;
+  baseId: string;
+};
 const TabsContext = createContext<TabsContextValue | null>(null);
 
 function useTabs() {
   const ctx = useContext(TabsContext);
-  if (!ctx) throw new Error('DTabs components must be inside <DTabs>.');
+  if (!ctx) throw new Error("DTabs components must be inside <DTabs>.");
   return ctx;
 }
 
@@ -17,7 +28,14 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-export function DTabs({ value, defaultValue, onValueChange, children, className, ...props }: TabsProps) {
+export function DTabs({
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+  className,
+  ...props
+}: TabsProps) {
   const [internal, setInternal] = useState(defaultValue);
   const current = value ?? internal;
   const baseId = useId();
@@ -28,29 +46,45 @@ export function DTabs({ value, defaultValue, onValueChange, children, className,
 
   return (
     <TabsContext.Provider value={{ value: current, setValue, baseId }}>
-      <div data-ds-component="tabs" className={className} {...props}>{children}</div>
+      <div data-ds-component="tabs" className={className} {...props}>
+        {children}
+      </div>
     </TabsContext.Provider>
   );
 }
 
-export function DTabsList({ className, onKeyDown, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function DTabsList({
+  className,
+  onKeyDown,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       role="tablist"
-      className={cn('inline-flex items-center rounded-xl bg-[var(--color-surface-muted)] p-1', className)}
+      className={cn(
+        "inline-flex items-center rounded-xl bg-(--color-surface-muted) p-1",
+        className,
+      )}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-        const tabs = Array.from(event.currentTarget.querySelectorAll('[role=tab]:not(:disabled)')) as HTMLButtonElement[];
+        if (
+          event.defaultPrevented ||
+          !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+        )
+          return;
+        const tabs = Array.from(
+          event.currentTarget.querySelectorAll("[role=tab]:not(:disabled)"),
+        ) as HTMLButtonElement[];
         if (!tabs.length) return;
         const index = tabs.indexOf(document.activeElement as HTMLButtonElement);
-        const next = event.key === 'Home'
-          ? 0
-          : event.key === 'End'
-            ? tabs.length - 1
-            : event.key === 'ArrowRight'
-              ? (index + 1 + tabs.length) % tabs.length
-              : (index - 1 + tabs.length) % tabs.length;
+        const next =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? tabs.length - 1
+              : event.key === "ArrowRight"
+                ? (index + 1 + tabs.length) % tabs.length
+                : (index - 1 + tabs.length) % tabs.length;
         event.preventDefault();
         tabs[next]?.focus();
         tabs[next]?.click();
@@ -65,7 +99,13 @@ export interface TabsTriggerProps extends HTMLAttributes<HTMLButtonElement> {
   disabled?: boolean;
 }
 
-export function DTabsTrigger({ value, disabled, className, children, ...props }: TabsTriggerProps) {
+export function DTabsTrigger({
+  value,
+  disabled,
+  className,
+  children,
+  ...props
+}: TabsTriggerProps) {
   const ctx = useTabs();
   const active = ctx.value === value;
   return (
@@ -78,11 +118,11 @@ export function DTabsTrigger({ value, disabled, className, children, ...props }:
       disabled={disabled}
       onClick={() => ctx.setValue(value)}
       className={cn(
-        'appearance-none rounded-lg border-0 bg-transparent px-3 py-1.5 text-sm font-medium outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]/25',
+        "appearance-none rounded-lg border-0 bg-transparent px-3 py-1.5 text-sm font-medium outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
         active
-          ? 'bg-[var(--color-surface)] text-[var(--color-text)] shadow-sm'
-          : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]',
-        disabled && 'cursor-not-allowed opacity-40',
+          ? "bg-(--color-surface) text-(--color-text) shadow-sm"
+          : "text-(--color-text-muted) hover:text-(--color-text)",
+        disabled && "cursor-not-allowed opacity-40",
         className,
       )}
       {...props}
@@ -99,5 +139,13 @@ export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
 export function DTabsContent({ value, className, ...props }: TabsContentProps) {
   const ctx = useTabs();
   if (ctx.value !== value) return null;
-  return <div role="tabpanel" id={`${ctx.baseId}-panel-${value}`} aria-labelledby={`${ctx.baseId}-tab-${value}`} className={className} {...props} />;
+  return (
+    <div
+      role="tabpanel"
+      id={`${ctx.baseId}-panel-${value}`}
+      aria-labelledby={`${ctx.baseId}-tab-${value}`}
+      className={className}
+      {...props}
+    />
+  );
 }

@@ -141,6 +141,22 @@
   }
 }
 
+/*
+ * Interactive affordance fallback: every clickable control inside a Digvation
+ * component shows a pointer cursor, while disabled controls keep their own
+ * `cursor-not-allowed` styling.
+ */
+:where([data-ds-component] button:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='button']:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='option']:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='menuitem']:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='tab']:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='switch']:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='checkbox']:not(:disabled):not([aria-disabled='true'])),
+:where([data-ds-component] [role='radio']:not(:disabled):not([aria-disabled='true'])) {
+  cursor: pointer;
+}
+
 /* Keep dropdown list item corners concentric with the outer floating panel. */
 [data-ds-surface='floating'] [role='option'],
 [data-ds-surface='floating'] [role='menuitem'] {
