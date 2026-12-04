@@ -4,6 +4,24 @@
 
 At the same time, the design system must remain visually complete when a consumer does **not** provide a custom theme. The package therefore ships a full Digvation fallback palette, radii, shadows and typography tokens. Project theming is an override, not a requirement.
 
+## Live redesign loop
+
+The documentation app is the visual editor for the design system:
+
+```bash
+npm run dev
+```
+
+This starts Vite, watches `packages/ui/src/styles.css`, and aliases `@digvation/ui` to `packages/ui/src` during development. Component and token edits therefore hot-reload in the docs UI without packing or reinstalling the package.
+
+Open **Theme Studio** in the bottom-right corner to edit every color, radius, font and shadow token against the whole documentation UI. The panel:
+
+- applies changes live through `DThemeProvider`
+- remembers the last edited theme in `localStorage`
+- exports the complete token set as `digvation-theme.css`
+
+To make a redesign permanent, paste the exported CSS into `packages/ui/src/styles.css` (or map the values in the consuming project). The running dev server picks it up immediately, and `npm run build` ships the same values to consumers.
+
 ## The contract
 
 ```text
