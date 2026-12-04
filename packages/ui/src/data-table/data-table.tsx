@@ -68,6 +68,7 @@ export interface DataTableProps<T> {
   pagination?: TablePagination;
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
+  pageSizeOptions?: readonly number[];
   actions?: readonly TableAction<T>[] | ((row: T, index: number) => ReactNode);
   searchable?: boolean;
   searchPlaceholder?: string;
@@ -162,12 +163,15 @@ function FilterIcon() {
     </svg>
   );
 }
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 function PageSizeSelect({
   value,
   onChange,
+  options = DEFAULT_PAGE_SIZE_OPTIONS,
 }: {
   value: number;
   onChange?: (value: number) => void;
+  options?: readonly number[];
 }) {
   if (!onChange)
     return <span className="font-medium text-(--color-text)">{value}</span>;
@@ -179,7 +183,7 @@ function PageSizeSelect({
       trigger={({ open }) => (
         <button
           type="button"
-          className="relative flex h-8 appearance-none items-center rounded-lg border border-(--color-border) bg-(--color-background) px-2 pr-6 text-sm text-(--color-text) outline-none hover:bg-(--color-surface-muted) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25"
+          className="relative flex h-8 cursor-pointer appearance-none items-center rounded-lg border border-(--color-border) bg-(--color-background) px-2 pr-6 text-sm text-(--color-text) outline-none hover:bg-(--color-surface-muted) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25"
         >
           {value}
           <ChevronDownIcon
@@ -193,13 +197,13 @@ function PageSizeSelect({
       )}
     >
       <div className="min-w-18 py-1">
-        {[10, 25, 50, 100].map((size) => (
+        {options.map((size) => (
           <button
             key={size}
             type="button"
             onClick={() => onChange(size)}
             className={cn(
-              "w-full appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-3 py-1.5 text-left text-sm hover:bg-(--color-surface-muted)",
+              "w-full cursor-pointer appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-3 py-1.5 text-left text-sm hover:bg-(--color-surface-muted)",
               size === value &&
                 "bg-(--color-brand)/10 font-medium text-(--color-brand)",
             )}
@@ -228,7 +232,7 @@ function ActionMenu<T>({
       trigger={({ open }) => (
         <span
           className={cn(
-            "inline-flex size-8 items-center justify-center rounded-lg border border-(--color-border) bg-(--color-background) text-(--color-text-muted) hover:bg-(--color-surface-muted)",
+            "cursor-pointer inline-flex size-8 items-center justify-center rounded-lg border border-(--color-border) bg-(--color-background) text-(--color-text-muted) hover:bg-(--color-surface-muted)",
             open && "bg-(--color-surface-muted) text-(--color-text)",
           )}
         >
@@ -243,7 +247,7 @@ function ActionMenu<T>({
             type="button"
             onClick={() => action.onClick(row)}
             className={cn(
-              "flex w-full appearance-none items-center gap-2.5 rounded-(--radius-menu-item) border-0 bg-transparent px-3 py-2.5 text-left text-sm hover:bg-(--color-surface-muted)",
+              "cursor-pointer flex w-full appearance-none items-center gap-2.5 rounded-(--radius-menu-item) border-0 bg-transparent px-3 py-2.5 text-left text-sm hover:bg-(--color-surface-muted)",
               action.variant === "danger"
                 ? "text-(--color-danger)"
                 : "text-(--color-text)",
@@ -272,6 +276,7 @@ export function DDataTable<T>({
   pagination,
   onPageChange,
   onPageSizeChange,
+  pageSizeOptions,
   actions,
   searchable = false,
   searchPlaceholder,
@@ -551,6 +556,7 @@ export function DDataTable<T>({
             <PageSizeSelect
               value={pagination.pageSize}
               onChange={onPageSizeChange}
+              options={pageSizeOptions}
             />
             <span>{t("dataTable.ofData", { total: pagination.total })}</span>
           </div>
@@ -560,7 +566,7 @@ export function DDataTable<T>({
               aria-label={t("pagination.previous")}
               disabled={pagination.page <= 1}
               onClick={() => onPageChange?.(pagination.page - 1)}
-              className="grid size-8 appearance-none place-items-center rounded-md border-0 bg-transparent text-(--color-text-muted) outline-none hover:bg-(--color-surface-muted) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 disabled:opacity-40"
+              className="cursor-pointer grid size-8 appearance-none place-items-center rounded-md border-0 bg-transparent text-(--color-text-muted) outline-none hover:bg-(--color-surface-muted) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 disabled:opacity-40"
             >
               <ChevronLeftIcon size={16} />
             </button>
@@ -571,7 +577,7 @@ export function DDataTable<T>({
                 aria-label={t("pagination.page", { page })}
                 onClick={() => onPageChange?.(page)}
                 className={cn(
-                  "grid size-8 appearance-none place-items-center rounded-md border-0 bg-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
+                  "cursor-pointer grid size-8 appearance-none place-items-center rounded-md border-0 bg-transparent outline-none transition-colors focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
                   page === pagination.page
                     ? "bg-(--color-brand) text-(--color-brand-foreground)"
                     : "text-(--color-text) hover:bg-(--color-surface-muted)",
@@ -585,7 +591,7 @@ export function DDataTable<T>({
               aria-label={t("pagination.next")}
               disabled={pagination.page >= totalPages}
               onClick={() => onPageChange?.(pagination.page + 1)}
-              className="grid size-8 appearance-none place-items-center rounded-md border-0 bg-transparent text-(--color-text-muted) outline-none hover:bg-(--color-surface-muted) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 disabled:opacity-40"
+              className="cursor-pointer grid size-8 appearance-none place-items-center rounded-md border-0 bg-transparent text-(--color-text-muted) outline-none hover:bg-(--color-surface-muted) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 disabled:opacity-40"
             >
               <ChevronRightIcon size={16} />
             </button>

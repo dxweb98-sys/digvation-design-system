@@ -78,9 +78,9 @@ describe('shared field controls', () => {
     const active = screen.getByRole('option', { name: 'Active' });
     const draft = screen.getByRole('option', { name: 'Draft' });
     expect(draft.getAttribute('aria-selected')).toBe('true');
-    expect(draft.className.split(/\s+/)).toContain('bg-[var(--color-brand)]/10');
+    expect(draft.className.split(/\s+/)).toContain('bg-(--color-brand)/10');
     expect(active.getAttribute('aria-selected')).toBe('false');
-    expect(active.className.split(/\s+/)).not.toContain('bg-[var(--color-surface-muted)]');
+    expect(active.className.split(/\s+/)).not.toContain('bg-(--color-surface-muted)');
   });
 
   it('filters and selects a combobox option without losing text focus', () => {
@@ -123,5 +123,22 @@ describe('shared field controls', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Halaman berikutnya' }));
     expect(pages).toEqual([3]);
     expect(getPaginationPages(6, 10)).toEqual([4, 5, 6, 7, 8]);
+  });
+
+  it('shows configured page-size options and reports the selected size', () => {
+    const sizes: number[] = [];
+    render(
+      <DDataTable
+        columns={[{ key: 'name', label: 'Name', render: (row: { name: string }) => row.name }]}
+        data={[{ name: 'Alya' }]}
+        rowKey={(row) => row.name}
+        pagination={{ page: 1, pageSize: 20, total: 60 }}
+        onPageSizeChange={(size) => sizes.push(size)}
+        pageSizeOptions={[10, 20, 50]}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '20' }));
+    fireEvent.click(screen.getByRole('button', { name: '50' }));
+    expect(sizes).toEqual([50]);
   });
 });
