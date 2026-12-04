@@ -180,6 +180,7 @@ function PageSizeSelect({
       placement="top-start"
       closeOnItemClick
       scrollBehavior="close"
+      contentPadding={false}
       trigger={({ open }) => (
         <button
           type="button"
@@ -196,14 +197,14 @@ function PageSizeSelect({
         </button>
       )}
     >
-      <div className="min-w-18 py-1">
+      <div className="min-w-18 space-y-0.5 p-1.5">
         {options.map((size) => (
           <button
             key={size}
             type="button"
             onClick={() => onChange(size)}
             className={cn(
-              "w-full cursor-pointer appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-3 py-1.5 text-left text-sm hover:bg-(--color-surface-muted)",
+              "w-full cursor-pointer appearance-none rounded-(--radius-menu-item) border-0 bg-transparent px-3 py-2 text-left text-sm hover:bg-(--color-surface-muted)",
               size === value &&
                 "bg-(--color-brand)/10 font-medium text-(--color-brand)",
             )}
