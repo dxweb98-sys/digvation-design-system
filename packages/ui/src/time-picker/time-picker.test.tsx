@@ -60,8 +60,15 @@ describe('date and time pickers', () => {
     const trigger = screen.getByRole('button', { name: 'Deployment' });
     expect(trigger.textContent).toContain('4 September 2026 · 09:15');
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole('button', { name: 'Jam 14' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Menit 30' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ubah waktu' }));
+    const hour = screen.getByRole('button', { name: 'Jam 14' });
+    fireEvent.pointerDown(hour);
+    fireEvent.click(hour);
+    const minute = screen.getByRole('button', { name: 'Menit 30' });
+    fireEvent.pointerDown(minute);
+    fireEvent.click(minute);
+    const applies = screen.getAllByRole('button', { name: 'Terapkan' });
+    fireEvent.click(applies[applies.length - 1]);
     fireEvent.click(screen.getByRole('button', { name: 'Terapkan' }));
 
     expect(trigger.textContent).toContain('4 September 2026 · 14:30');

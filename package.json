@@ -1,13 +1,13 @@
 {
   "name": "digvation-design-system-workspace",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.2.0",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run build:ui && npm run dev -w @digvation/docs",
+    "dev": "npm run dev -w @digvation/docs",
     "dev:local": "tsup src/index.ts --format esm,cjs --dts --watch --sourcemap --external react --external react-dom",
     "build": "npm run build:ui && npm run build -w @digvation/docs",
     "build:ui": "npm run build -w @digvation/ui",

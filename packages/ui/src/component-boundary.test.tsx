@@ -71,7 +71,7 @@ describe('component normalization boundaries', () => {
     const inactiveTab = screen.getByRole('tab', { name: 'API' });
     expect(activeTab.className).toContain('appearance-none');
     expect(activeTab.className).toContain('border-0');
-    expect(activeTab.className).toContain('bg-[var(--color-surface)]');
+    expect(activeTab.className).toContain('bg-(--color-surface)');
     expect(inactiveTab.className).toContain('bg-transparent');
     cleanup();
 

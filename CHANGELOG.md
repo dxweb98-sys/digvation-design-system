@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+## 1.2.0 - 2026-12-04
+
+Backward-compatible interaction, table pagination, theming documentation, and styling refinements for `@digvation/ui`.
+
+### Added
+
+- Added `DDataTable` `pageSizeOptions` so the pagination footer can offer project-specific page sizes such as `10`, `20`, and `50` instead of the fixed `10/25/50/100` set.
+- Added a live Theme Studio to the documentation app for editing semantic tokens, persisting overrides in `localStorage`, and copying or downloading the generated CSS.
+- Added pointer cursors to interactive design-system controls through component-scoped styles.
+
+### Changed
+
+- Migrated component styles to the Tailwind v4 CSS-variable shorthand (`bg-(--color-surface)`) with consistent formatting across the UI package.
+- The documentation dev server now aliases `@digvation/ui` to the package source for hot module reload.
+- `CHANGELOG.md` and the theming guide now document the live redesign workflow.
+
+### Fixed
+
+- Interactive elements that previously kept the default cursor now show a pointer, while disabled controls keep their `cursor-not-allowed` styling.
+- Updated component boundary and date/time picker tests for the new class syntax and the date-time popover flow.
+
+## 1.1.0 - 2026-09-07
+
+Backward-compatible form, localization, date/time, documentation, and interaction refinements for `@digvation/ui`.
+
 ### Added
 
 - Added `DTimePicker` with `hour` and `hour-minute` variants, configurable minute steps, shared field sizing, clear/error/hint behavior, and floating-overlay scroll policy.

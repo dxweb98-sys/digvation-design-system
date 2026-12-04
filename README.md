@@ -155,6 +155,12 @@ const uiTheme = createCssVariableTheme({
 
 Any omitted token keeps the Digvation default. Portal-based components receive the same semantic mapping.
 
+### Live redesign
+
+Run `npm run dev` and open **Theme Studio** in the bottom-right corner of the docs UI. Editing a token updates every component preview immediately, without rebuilding the package. Export the generated CSS when the result is ready, then paste it into `packages/ui/src/styles.css` to make it the shipped default.
+
+The dev server reads `packages/ui/src` directly and watches its stylesheet, so component styling and token changes hot-reload. Production builds still use the built package.
+
 See `docs/THEMING.md` for the full contract.
 
 ## Documentation playground
