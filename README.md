@@ -86,6 +86,7 @@ import {
   DButton,
   DInput,
   DSelect,
+  DAutocomplete,
   DCombobox,
   DDialog,
   DDataTable,
@@ -177,12 +178,13 @@ Behavior-heavy components expose live prop controls. Code follows the current pr
 
 ```text
 DSelect         -> simple/static-first single selection
-DCombobox       -> searchable/autocomplete/async selection
+DAutocomplete   -> searchable/async single-value selection
+DCombobox       -> searchable/async multi-value selection
 DInput          -> general scalar field + compatibility format modes
 DCurrencyInput  -> dedicated canonical money value + localized display
 ```
 
-`DSelect` retains searchable/async compatibility props, but new API-driven autocomplete work should prefer `DCombobox`.
+`DSelect` retains searchable/async compatibility props. Use `DAutocomplete` for single-value search and `DCombobox` for multi-value search.
 
 ## Floating popup behavior
 

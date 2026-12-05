@@ -104,7 +104,7 @@ Where meaningful, field components use the same concepts and names:
 - `clearable`
 - `loading`
 
-`DSelect` is the simple selection control. `DCombobox` is the searchable/autocomplete control. Async search belongs primarily on `DCombobox`; compatibility props on `DSelect` should not grow into a second combobox implementation.
+`DSelect` is the simple single-selection control. `DAutocomplete` is the searchable single-selection control, while `DCombobox` is searchable multi-selection. Async search is supported by both searchable controls; compatibility props on `DSelect` should not grow into a second combobox implementation.
 
 ## Floating UI conventions
 

@@ -25,7 +25,7 @@ Why: filters, permissions, tags, product/category assignment, and multi-entity f
 Expected foundation:
 - reuse the existing field sizing and floating engine
 - local + searchable options
-- optional async options after DCombobox patterns are proven
+- async options shared with DAutocomplete and DCombobox
 - removable selected chips
 - keyboard navigation
 - max visible chips / overflow summary

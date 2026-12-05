@@ -16,7 +16,7 @@ OldUi is no longer kept as a second `Base*` API. Its reusable behavior, logic, s
 - `BaseTextarea` -> `DTextarea`
 - `BaseSearchInput` -> `DSearchInput`
 - `BaseSelect` -> `DSelect`
-- `BaseAutocomplete` -> `DCombobox`
+- `BaseAutocomplete` -> `DAutocomplete`
 - `BaseDropdown` -> `DDropdown`
 - `BaseDatePicker` -> `DDatePicker`
 - `BaseRangeDatePicker` -> `DRangeDatePicker`
@@ -52,7 +52,7 @@ When a native React change event is specifically needed, use the additive `onNat
 
 There is no parallel Base component tree. Cross-component foundations are shared directly:
 
-- `dropdown/` — one positioning/open-close/context engine used by DSelect, DCombobox, DDatePicker, DRangeDatePicker, DDataTable menus, DExportButton, and DSelectFilter.
+- `dropdown/` — one positioning/open-close/context engine used by DSelect, DAutocomplete, DCombobox, DDatePicker, DRangeDatePicker, DDataTable menus, DExportButton, and DSelectFilter.
 - `shared/field-size.ts` — one input sizing definition used across field components.
 
 ## Intentionally not moved into reusable UI
