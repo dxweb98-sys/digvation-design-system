@@ -7,6 +7,11 @@ import {
   useFloatingPosition,
   type FloatingScrollBehavior,
 } from "../internal/floating/use-floating-position";
+import {
+  useIsMobileOverlay,
+  usePresence,
+} from "../internal/overlay/use-overlay";
+import { lockDocumentScroll } from "../internal/scroll-lock";
 import { useDLocalization } from "../localization";
 
 export interface NotificationItem {
@@ -65,8 +70,10 @@ export function DNotificationPanel({
   const emptyReference = useRef<HTMLElement | null>(null);
   const referenceRef = anchorRef ?? emptyReference;
   const hasAnchor = Boolean(anchorRef);
+  const isMobile = useIsMobileOverlay();
+  const drawerMounted = usePresence(open && isMobile, 220);
   const { style, positioned } = useFloatingPosition({
-    open: open && hasAnchor,
+    open: open && hasAnchor && !isMobile,
     referenceRef,
     floatingRef,
     placement: "bottom-end",
@@ -76,6 +83,11 @@ export function DNotificationPanel({
     scrollBehavior,
     onRequestClose: onClose,
   });
+
+  useEffect(() => {
+    if (!isMobile || !drawerMounted) return;
+    return lockDocumentScroll();
+  }, [drawerMounted, isMobile]);
 
   useEffect(() => {
     if (!open) return;
@@ -102,7 +114,9 @@ export function DNotificationPanel({
     };
   }, [anchorRef, onClose, open]);
 
-  if (!open || typeof document === "undefined") return null;
+  const shouldRender = isMobile ? drawerMounted : open;
+  if (!shouldRender || typeof document === "undefined") return null;
+
   const unread = notifications.filter((item) => !item.read).length;
   const fallbackStyle = {
     position: "fixed" as const,
@@ -112,22 +126,8 @@ export function DNotificationPanel({
     visibility: "visible" as const,
   };
 
-  return createPortal(
-    <div
-      ref={floatingRef}
-      role="dialog"
-      aria-label={resolvedTitle}
-      data-ds-component="notification-panel"
-      data-ds-surface="floating"
-      data-positioned={hasAnchor ? (positioned ? "true" : "false") : "fallback"}
-      data-scroll-behavior={scrollBehavior}
-      style={hasAnchor ? style : fallbackStyle}
-      className={cn(
-        "w-[min(24rem,calc(100vw-16px))] overflow-hidden rounded-(--radius-panel) border border-(--color-border) bg-(--color-surface) shadow-(--shadow-lg)",
-        hasAnchor && positioned && "animate-[dropdown-in_150ms_ease-out]",
-        className,
-      )}
-    >
+  const panelContent = (
+    <>
       <div className="flex min-h-12 items-center justify-between border-b border-(--color-border) px-4 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate text-sm font-semibold text-(--color-text)">
@@ -161,7 +161,12 @@ export function DNotificationPanel({
         </div>
       </div>
 
-      <div className="flex max-h-[min(24rem,60vh)] flex-col gap-1.5 overflow-y-auto p-2">
+      <div
+        className={cn(
+          "flex flex-col gap-1.5 overflow-y-auto overscroll-contain p-2",
+          isMobile ? "max-h-[60dvh]" : "max-h-[min(24rem,60vh)]",
+        )}
+      >
         {notifications.length === 0 ? (
           <div className="px-4 py-10 text-center text-sm text-(--color-text-muted)">
             {resolvedEmptyMessage}
@@ -210,7 +215,62 @@ export function DNotificationPanel({
           ))
         )}
       </div>
-    </div>,
+    </>
+  );
+
+  return createPortal(
+    isMobile ? (
+      <div
+        data-ds-component="notification-panel"
+        data-ds-surface="drawer"
+        data-state={open ? "open" : "closed"}
+        className="fixed inset-0 z-9999 flex items-end justify-center overflow-hidden"
+      >
+        <div
+          aria-hidden="true"
+          data-state={open ? "open" : "closed"}
+          className="ds-overlay-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-[1px]"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+        />
+        <div
+          ref={floatingRef}
+          role="dialog"
+          aria-label={resolvedTitle}
+          data-ds-component="notification-panel"
+          data-ds-surface="drawer"
+          data-state={open ? "open" : "closed"}
+          className={cn(
+            "ds-drawer-panel relative z-10 flex max-h-[min(88dvh,calc(100dvh-16px))] w-full flex-col overflow-hidden rounded-t-2xl border-t border-(--color-border) bg-(--color-surface) pb-[max(12px,env(safe-area-inset-bottom))] shadow-(--shadow-lg)",
+            className,
+          )}
+        >
+          <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-(--color-border)" />
+          {panelContent}
+        </div>
+      </div>
+    ) : (
+      <div
+        ref={floatingRef}
+        role="dialog"
+        aria-label={resolvedTitle}
+        data-ds-component="notification-panel"
+        data-ds-surface="floating"
+        data-positioned={
+          hasAnchor ? (positioned ? "true" : "false") : "fallback"
+        }
+        data-scroll-behavior={scrollBehavior}
+        style={hasAnchor ? style : fallbackStyle}
+        className={cn(
+          "w-[min(24rem,calc(100vw-16px))] overflow-hidden rounded-(--radius-panel) border border-(--color-border) bg-(--color-surface) shadow-(--shadow-lg)",
+          hasAnchor && positioned && "animate-[dropdown-in_150ms_ease-out]",
+          className,
+        )}
+      >
+        {panelContent}
+      </div>
+    ),
     document.body,
   );
 }

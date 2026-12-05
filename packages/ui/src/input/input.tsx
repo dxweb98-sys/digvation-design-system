@@ -346,7 +346,7 @@ export const DInput = forwardRef<HTMLInputElement, InputProps>(function DInput(
           aria-invalid={Boolean(error) || undefined}
           aria-busy={loading || undefined}
           className={cn(
-            "w-full min-w-0 rounded-(--radius-control) border bg-(--color-surface) text-(--color-text) transition-colors duration-150 placeholder:text-(--color-text-muted)/60 focus:border-(--color-brand) focus:outline-none focus:ring-2 focus:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50 read-only:bg-(--color-surface-muted)",
+            "w-full min-w-0 rounded-(--radius-control) border bg-(--color-surface) text-(--color-text) transition-colors duration-150 placeholder:text-(--color-text-muted)/60 focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50 read-only:bg-(--color-surface-muted)",
             s.input,
             error
               ? "border-(--color-danger) focus:border-(--color-danger) focus:ring-(--color-danger)/20"

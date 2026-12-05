@@ -362,7 +362,7 @@ function RangeDropdownContent({
         : t("rangeDatePicker.summarySelect");
 
   return (
-    <div className="w-[min(560px,calc(100vw-16px))] p-3">
+    <div className="w-full p-3 sm:w-[min(560px,calc(100vw-16px))]">
       <div className="mb-3">
         <div className="mb-2 flex items-center justify-between">
           <p className="text-xs font-semibold text-(--color-text)">
@@ -487,7 +487,7 @@ export function DRangeDatePicker({
         placement="bottom-end"
         contentRole="dialog"
         contentPadding={false}
-        contentClassName="overflow-hidden"
+        contentClassName="overflow-y-auto overscroll-contain"
         scrollBehavior={scrollBehavior}
         trigger={({ open }) => (
           <button
@@ -497,7 +497,7 @@ export function DRangeDatePicker({
             aria-invalid={Boolean(error) || undefined}
             className={cn(
               "inline-flex w-82.5 max-w-full items-center gap-2 rounded-lg border bg-(--color-surface) text-left",
-              "focus:border-(--color-brand) focus:outline-none focus:ring-2 focus:ring-(--color-brand)/20",
+              "focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20",
               "disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
               s.input,
               error ? "border-(--color-danger)" : "border-(--color-border)",

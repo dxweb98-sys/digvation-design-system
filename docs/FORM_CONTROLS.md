@@ -72,7 +72,7 @@ shown:     Rp 125.000,5
 
 The field keeps grouping visible while editing. `formatCurrencyInputValue` and `parseCurrencyInputValue` are exported for project-specific form logic.
 
-## DSelect vs DCombobox
+## DSelect, DAutocomplete, and DCombobox
 
 Keep responsibilities explicit.
 
@@ -92,14 +92,14 @@ Use for a simple single selection, normally from a static list.
 />
 ```
 
-`searchable` and `fetchOptions` remain supported for compatibility, but new autocomplete/API-driven experiences should prefer `DCombobox`.
+`searchable` and `fetchOptions` remain supported for compatibility. Use `DAutocomplete` for new searchable single-value controls and `DCombobox` for searchable multi-value controls.
 
-### DCombobox
+### DAutocomplete
 
-Use for searchable/autocomplete selection.
+Use for searchable single-value selection, including remote options.
 
 ```tsx
-<DCombobox
+<DAutocomplete
   label="Customer"
   value={customerId}
   onChange={setCustomerId}
@@ -110,7 +110,7 @@ Use for searchable/autocomplete selection.
 For remote options:
 
 ```tsx
-<DCombobox
+<DAutocomplete
   label="Customer"
   value={customerId}
   onChange={setCustomerId}
@@ -127,12 +127,29 @@ Async behavior includes:
 - consumer error callback (`onFetchError`)
 - customizable error UI (`asyncErrorMessage`)
 
+### DCombobox
+
+Use for searchable multi-value selection. Its controlled `value` is an array and `onChange` receives the updated array.
+
+```tsx
+const [teamIds, setTeamIds] = useState<ComboboxValue[]>([]);
+
+<DCombobox
+  label="Team members"
+  value={teamIds}
+  onChange={setTeamIds}
+  options={teamMembers}
+/>
+```
+
+`DCombobox` also supports `fetchOptions`, `refetchKey`, and `onFetchError` for remote multi-selection.
+
 ### Refetch after another field changes
 
 Use `refetchKey` when remote options depend on external form state.
 
 ```tsx
-<DCombobox
+<DAutocomplete
   label="City"
   value={cityId}
   onChange={setCityId}

@@ -3,6 +3,7 @@ import {
   DAccordion,
   DAccordionItem,
   DAlert,
+  DAutocomplete,
   DAvatar,
   DBadge,
   DBreadcrumb,
@@ -66,6 +67,7 @@ import {
 import { ComponentDocsTabs } from "./component-lab";
 import { ThemeStudio } from "./theme-studio";
 import { ValidationLocalizationExamples } from "./validation-localization-examples";
+import uiPackage from "../../../packages/ui/package.json";
 
 const THEME_STORAGE_KEY = "digvation.docs.theme.v1";
 
@@ -96,6 +98,7 @@ const navItems: NavItem[] = [
   { id: "input", label: "DInput", group: "Forms" },
   { id: "textarea", label: "DTextarea", group: "Forms" },
   { id: "select", label: "DSelect", group: "Forms" },
+  { id: "autocomplete", label: "DAutocomplete", group: "Forms" },
   { id: "combobox", label: "DCombobox", group: "Forms" },
   { id: "search-input", label: "DSearchInput", group: "Forms" },
   {
@@ -339,7 +342,10 @@ function FormExamples() {
   const [decimal, setDecimal] = useState("12.5");
   const [area, setArea] = useState("Catatan project...");
   const [select, setSelect] = useState<string | number | null>("active");
-  const [combo, setCombo] = useState<string | number | null>("react");
+  const [combo, setCombo] = useState<Array<string | number>>(["react"]);
+  const [autocomplete, setAutocomplete] = useState<string | number | null>(
+    "react",
+  );
   const [search, setSearch] = useState("");
   const [toggle, setToggle] = useState(true);
   const [checked, setChecked] = useState(true);
@@ -441,9 +447,9 @@ function FormExamples() {
         code={`<DSelect label="Status" value={status} onChange={setStatus} options={options} />`}
       />
       <DocSection
-        id="combobox"
-        title="DCombobox"
-        description="Autocomplete/searchable choice dengan debounce async, allow-create, custom render option, clear, selected resolution dan refetch capability."
+        id="autocomplete"
+        title="DAutocomplete"
+        description="Single-value searchable input dengan allow-create, async debounce, custom option, clear dan selected resolution. Di mobile field pencarian pindah ke drawer supaya query dan hasil terlihat bersamaan."
         props={[
           "options",
           "fetchOptions",
@@ -454,10 +460,10 @@ function FormExamples() {
           "refetchKey",
         ]}
         preview={
-          <DCombobox
+          <DAutocomplete
             label="Technology"
-            value={combo}
-            onChange={setCombo}
+            value={autocomplete}
+            onChange={setAutocomplete}
             allowCreate
             options={[
               { label: "React", value: "react" },
@@ -466,7 +472,37 @@ function FormExamples() {
             ]}
           />
         }
-        code={`<DCombobox value={technology} onChange={setTechnology} fetchOptions={fetchTechnology} refetchKey={projectId} />`}
+        code={`<DAutocomplete value={technology} onChange={setTechnology} allowCreate options={options} />`}
+      />
+      <DocSection
+        id="combobox"
+        title="DCombobox"
+        description="Multi-select searchable dengan chips yang bisa dihapus, search di drawer saat mobile, allow-create, async options, clear, maxItems dan custom option."
+        props={[
+          "options",
+          "fetchOptions",
+          "allowCreate",
+          "onCreateOption",
+          "renderOption",
+          "debounceMs",
+          "maxItems",
+          "refetchKey",
+        ]}
+        preview={
+          <DCombobox
+            label="Tech stack"
+            value={combo}
+            onChange={setCombo}
+            allowCreate
+            options={[
+              { label: "React", value: "react" },
+              { label: "Next.js", value: "next" },
+              { label: "TypeScript", value: "ts" },
+              { label: "Tailwind CSS", value: "tailwind" },
+            ]}
+          />
+        }
+        code={`<DCombobox label="Tech stack" value={stack} onChange={setStack} allowCreate options={options} />`}
       />
       <DocSection
         id="search-input"
@@ -1284,6 +1320,7 @@ function ToastExample() {
 export function App() {
   const [storedTheme] = useState(readStoredTheme);
   const [query, setQuery] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
   const [mode, setMode] = useState<ThemeMode>(storedTheme.mode ?? "light");
   const [radius, setRadius] = useState<ThemeRadius>(
     storedTheme.radius ?? "default",
@@ -1314,18 +1351,88 @@ export function App() {
     }
   }, [tokens, mode, radius]);
 
+  useEffect(() => {
+    if (!navOpen) return;
+    if (!window.matchMedia("(max-width: 960px)").matches) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNavOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [navOpen]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 960px)");
+    const handleChange = () => {
+      if (!media.matches) setNavOpen(false);
+    };
+    media.addEventListener("change", handleChange);
+    return () => media.removeEventListener("change", handleChange);
+  }, []);
+
   return (
     <DThemeProvider tokens={tokens} mode={mode} radius={radius}>
       <DToastProvider>
         <div className="docs-app">
-          <aside className="sidebar">
-            <a className="brand" href="#top">
-              <span>D.</span>
-              <div>
-                <strong>Digvation</strong>
-                <small>Design System</small>
-              </div>
-            </a>
+          <button
+            type="button"
+            className="mobile-nav-toggle"
+            aria-label="Open navigation"
+            aria-expanded={navOpen}
+            aria-controls="docs-sidebar"
+            onClick={() => setNavOpen(true)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <aside
+            id="docs-sidebar"
+            className={`sidebar${navOpen ? " is-open" : ""}`}
+          >
+            <div className="sidebar-head">
+              <a
+                className="brand"
+                href="#top"
+                onClick={() => setNavOpen(false)}
+              >
+                <span>D.</span>
+                <div>
+                  <strong>Digvation</strong>
+                  <small>Design System</small>
+                </div>
+              </a>
+              <button
+                type="button"
+                className="sidebar-close"
+                aria-label="Close navigation"
+                onClick={() => setNavOpen(false)}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="m18 6-12 12M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
             <DInput
               containerClassName="nav-search-field"
               type="search"
@@ -1342,7 +1449,11 @@ export function App() {
                   {filtered
                     .filter((item) => item.group === group)
                     .map((item) => (
-                      <a key={item.id} href={`#${item.id}`}>
+                      <a
+                        key={item.id}
+                        href={`#${item.id}`}
+                        onClick={() => setNavOpen(false)}
+                      >
                         {item.label}
                       </a>
                     ))}
@@ -1351,11 +1462,20 @@ export function App() {
             </nav>
             <div className="sidebar-footer">
               <DBadge variant="success" dot>
-                v1.0.0
+                {uiPackage.version}
               </DBadge>
               <span>{navItems.length - 2} documented surfaces</span>
             </div>
           </aside>
+          <button
+            type="button"
+            className="sidebar-backdrop"
+            data-state={navOpen ? "open" : "closed"}
+            aria-label="Close navigation"
+            aria-hidden={!navOpen}
+            tabIndex={navOpen ? 0 : -1}
+            onClick={() => setNavOpen(false)}
+          />
           <main>
             <header id="top" className="hero">
               <div>

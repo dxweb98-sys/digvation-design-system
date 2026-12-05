@@ -98,6 +98,7 @@ export function useFloatingPosition({
   const [style, setStyle] = useState<CSSProperties>(HIDDEN_STYLE);
   const [positioned, setPositioned] = useState(false);
   const animationFrameRef = useRef<number | null>(null);
+  const placementRef = useRef<'top' | 'bottom' | null>(null);
 
   const updatePosition = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -117,9 +118,21 @@ export function useFloatingPosition({
     const roomAbove = Math.max(0, rect.top - offset - viewportPadding);
     const wantsTop = placement.startsWith('top');
     const alignEnd = placement.endsWith('end');
-    const placeTop = wantsTop
-      ? roomAbove >= measuredHeight || roomAbove > roomBelow
-      : roomBelow < measuredHeight && roomAbove > roomBelow;
+    // Pick a side the first time the panel opens, then keep it there while it
+    // stays open. Without this lock, async options or a shrinking filter list
+    // can change the measured height and make the panel flip sides mid-flight.
+    const previousSide = placementRef.current;
+    let placeTop: boolean;
+    if (wantsTop) {
+      placeTop = true;
+    } else if (previousSide === 'top') {
+      placeTop = roomAbove >= 24 || roomAbove >= roomBelow;
+    } else if (previousSide === 'bottom') {
+      placeTop = roomBelow < 24 && roomAbove > roomBelow;
+    } else {
+      placeTop = roomBelow < measuredHeight && roomAbove > roomBelow;
+    }
+    placementRef.current = placeTop ? 'top' : 'bottom';
     const availableHeight = placeTop ? roomAbove : roomBelow;
 
     let left = alignEnd ? rect.right - measuredWidth : rect.left;
@@ -164,6 +177,7 @@ export function useFloatingPosition({
 
   useLayoutEffect(() => {
     if (!open) {
+      placementRef.current = null;
       setPositioned(false);
       setStyle(HIDDEN_STYLE);
       return;

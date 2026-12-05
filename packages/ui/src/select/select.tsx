@@ -152,6 +152,7 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
     const s = INPUT_SIZE_STYLES[size];
     const requestIdRef = useRef(0);
     const resolveRequestIdRef = useRef(0);
+    const searchRef = useRef<HTMLInputElement>(null);
     const [query, setQuery] = useState("");
     const [activeIndex, setActiveIndex] = useState(0);
     const [isOpen, setOpen] = useState(false);
@@ -252,6 +253,17 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
       selectedValue,
     ]);
 
+    // Focus the search field without letting the browser scroll the page, and
+    // clear the previous query as part of opening rather than closing so the
+    // option list stays stable while the drawer animates out.
+    useEffect(() => {
+      if (!isOpen || !searchable) return;
+      const frame = window.requestAnimationFrame(() => {
+        searchRef.current?.focus({ preventScroll: true });
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }, [isOpen, searchable]);
+
     const selectedIndex = () => {
       const index = filteredOptions.findIndex((option) =>
         sameValue(option.value, selectedValue),
@@ -265,7 +277,6 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
       onValueChange?.(option.value);
       onChange?.(option.value);
       setOpen(false);
-      setQuery("");
     };
 
     const clear = (event: MouseEvent<HTMLButtonElement>) => {
@@ -275,13 +286,11 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
       setResolvedAsyncSelection(null);
       onValueChange?.(null);
       onChange?.(null);
-      setQuery("");
     };
 
     const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
       if (event.key === "Escape") {
         setOpen(false);
-        setQuery("");
         return;
       }
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -289,6 +298,7 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
         const count = filteredOptions.length || 1;
         if (!isOpen) {
           const start = selectedIndex();
+          setQuery("");
           setOpen(true);
           setActiveIndex(
             event.key === "ArrowDown"
@@ -310,6 +320,7 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
         if (isOpen && active && !active.disabled) choose(active);
         else {
           setActiveIndex(selectedIndex());
+          setQuery("");
           setOpen(true);
         }
       }
@@ -335,17 +346,17 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
           matchWidth
           open={isOpen}
           onOpenChange={(next) => {
+            if (next) {
+              setQuery("");
+              setActiveIndex(selectedIndex());
+            }
             setOpen(next);
-            if (next && !query) setActiveIndex(selectedIndex());
           }}
           contentRole="listbox"
           contentPadding={false}
           contentClassName="overflow-hidden"
           scrollBehavior={scrollBehavior}
-          onClose={() => {
-            setOpen(false);
-            setQuery("");
-          }}
+          onClose={() => setOpen(false)}
           trigger={({ open }) => (
             <div className="relative">
               <button
@@ -360,7 +371,7 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
                 aria-controls={`${id}-listbox`}
                 onKeyDown={handleTriggerKeyDown}
                 className={cn(
-                  "cursor-pointer flex w-full items-center rounded-(--radius-control) border bg-(--color-surface) text-left transition-colors duration-150 focus:border-(--color-brand) focus:outline-none focus:ring-2 focus:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
+                  "cursor-pointer flex w-full items-center rounded-(--radius-control) border bg-(--color-surface) text-left transition-colors duration-150 focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
                   s.input,
                   error ? "border-(--color-danger)" : "border-(--color-border)",
                   selected
@@ -397,11 +408,14 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
             </div>
           )}
         >
-          <div id={`${id}-listbox`} className="max-h-60 overflow-hidden">
+          <div
+            id={`${id}-listbox`}
+            className="max-h-[70dvh] overflow-hidden sm:max-h-60"
+          >
             {searchable ? (
               <div className="border-b border-(--color-border) p-1.5">
                 <input
-                  autoFocus
+                  ref={searchRef}
                   value={query}
                   onChange={(event) => {
                     setQuery(event.target.value);
@@ -412,7 +426,7 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
                 />
               </div>
             ) : null}
-            <div className="max-h-48 space-y-0.5 overflow-y-auto p-1.5">
+            <div className="max-h-[55dvh] space-y-0.5 overflow-y-auto p-1.5 sm:max-h-48">
               {loading || isFetching ? (
                 <p className="px-3 py-2 text-sm text-(--color-text-muted)">
                   {t("select.loading")}

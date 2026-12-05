@@ -103,11 +103,12 @@ Use explicit component responsibilities:
 - `DCurrencyInput` — dedicated canonical currency value editing when a raw decimal value API is preferred.
 - `DDecimalInput` — decimal/integer normalized text input.
 - `DSelect` — simple single selection; static-first.
-- `DCombobox` — searchable/autocomplete selection; async-friendly.
+- `DAutocomplete` — searchable single selection; async-friendly.
+- `DCombobox` — searchable multi-selection; async-friendly.
 - `DSearchInput` — debounced search field behavior.
 - `DDatePicker` / `DRangeDatePicker` — anchored date selection.
 
-Do not turn `DSelect` and `DCombobox` into two copies of the same large component. Compatibility props may remain, but new autocomplete/async UX should prefer `DCombobox`.
+Do not turn `DSelect`, `DAutocomplete`, and `DCombobox` into copies of the same large component. Compatibility props may remain on `DSelect`; use `DAutocomplete` for searchable single values and `DCombobox` for searchable multi-values.
 
 ## Overlay architecture
 
@@ -119,7 +120,7 @@ internal/floating/use-floating-position
                 |
              DDropdown
           /      |       \
-     DSelect DCombobox DDatePicker ...
+     DSelect DAutocomplete DCombobox DDatePicker ...
 ```
 
 A component may use the floating hook directly only when its API/structure does not naturally fit `DDropdown` (for example an externally controlled notification panel). It must still share the same positioning and scroll policy implementation.
