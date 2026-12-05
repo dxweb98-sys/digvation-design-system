@@ -142,6 +142,35 @@
 }
 
 /*
+ * Touch feedback.
+ *
+ * Chrome on Android paints a translucent blue flash (`rgba(51, 181, 229, .4)`)
+ * over every tapped element. Digvation surfaces already own their pressed and
+ * focus states, so the UA flash is removed here. The rule is scoped to
+ * component roots and portal surfaces (`[data-ds-surface]`) because overlays
+ * render outside the component tree. It is inherited, so one match covers all
+ * descendants.
+ */
+:where([data-ds-component]),
+:where([data-ds-component] *),
+:where([data-ds-surface]),
+:where([data-ds-surface] *) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Pointer/touch focus should not leave a ring behind: rings are reserved for
+ * keyboard navigation (`:focus-visible`). Text inputs keep their ring because
+ * they always match `:focus-visible`.
+ */
+:where([data-ds-component]):focus:not(:focus-visible),
+:where([data-ds-component] :focus:not(:focus-visible)),
+:where([data-ds-surface]):focus:not(:focus-visible),
+:where([data-ds-surface] :focus:not(:focus-visible)) {
+  outline: none;
+}
+
+/*
  * Interactive affordance fallback: every clickable control inside a Digvation
  * component shows a pointer cursor, while disabled controls keep their own
  * `cursor-not-allowed` styling.
@@ -159,7 +188,9 @@
 
 /* Keep dropdown list item corners concentric with the outer floating panel. */
 [data-ds-surface='floating'] [role='option'],
-[data-ds-surface='floating'] [role='menuitem'] {
+[data-ds-surface='floating'] [role='menuitem'],
+[data-ds-surface='drawer'] [role='option'],
+[data-ds-surface='drawer'] [role='menuitem'] {
   border-radius: var(--radius-menu-item);
 }
 
@@ -185,4 +216,85 @@
 @keyframes toast-in {
   from { opacity: 0; transform: translateX(20px); }
   to { opacity: 1; transform: translateX(0); }
+}
+
+/*
+ * Responsive overlay motion.
+ *
+ * Mobile surfaces use the same bottom-sheet entrance/exit curve so selects,
+ * date pickers, dialogs and notification panels feel like one system. The
+ * exit animations are paired with `usePresence`, which keeps the element
+ * mounted until the motion completes.
+ */
+@keyframes ds-drawer-in {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ds-drawer-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+
+@keyframes ds-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ds-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes ds-modal-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes ds-modal-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); }
+}
+
+.ds-overlay-backdrop[data-state='open'] {
+  animation: ds-overlay-in 240ms ease-out both;
+}
+
+.ds-overlay-backdrop[data-state='closed'] {
+  animation: ds-overlay-out 180ms ease-in both;
+}
+
+.ds-drawer-panel[data-state='open'] {
+  animation: ds-drawer-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ds-drawer-panel[data-state='closed'] {
+  animation: ds-drawer-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.ds-modal-panel[data-state='open'] {
+  animation: ds-modal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ds-modal-panel[data-state='closed'] {
+  animation: ds-modal-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (max-width: 639px) {
+  .ds-modal-panel[data-state='open'] {
+    animation: ds-drawer-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ds-modal-panel[data-state='closed'] {
+    animation: ds-drawer-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-overlay-backdrop,
+  .ds-drawer-panel,
+  .ds-modal-panel {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
 }
