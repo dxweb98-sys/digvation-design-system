@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2.0.0-rc.1 - 2026-12-05
+
 ### Breaking
 
 - `DCombobox` now represents searchable multi-selection and uses array values. Migrate existing single-value usage to `DAutocomplete`; see [the v2.0 migration guide](./docs/MIGRATION_V2.0.md).
