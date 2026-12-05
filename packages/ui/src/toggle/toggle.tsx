@@ -40,7 +40,7 @@ export function DToggle({
       disabled={disabled}
       onClick={() => !disabled && onChange?.(!checked)}
       className={cn(
-        'relative inline-flex items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20',
+        'relative inline-flex items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand)]/20',
         trackSize,
         checked ? 'bg-[var(--color-brand)]' : 'bg-[var(--color-border)]',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',

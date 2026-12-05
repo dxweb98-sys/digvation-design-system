@@ -14,6 +14,11 @@ import {
   type FloatingPlacement,
   type FloatingScrollBehavior,
 } from "../internal/floating/use-floating-position";
+import {
+  useIsMobileOverlay,
+  usePresence,
+} from "../internal/overlay/use-overlay";
+import { lockDocumentScroll } from "../internal/scroll-lock";
 import { DropdownContext } from "./dropdown-context";
 
 export interface DropdownProps {
@@ -31,6 +36,8 @@ export interface DropdownProps {
   contentClassName?: string;
   /** Disable the generic vertical panel padding when a component owns its inner spacing. */
   contentPadding?: boolean;
+  /** Sticky content rendered above the mobile drawer body, e.g. a search field. */
+  mobileHeader?: ReactNode;
   offset?: number;
   minWidth?: number;
   viewportPadding?: number;
@@ -52,6 +59,7 @@ export function DDropdown({
   className,
   contentClassName,
   contentPadding = true,
+  mobileHeader,
   offset = 6,
   minWidth = 140,
   viewportPadding = 8,
@@ -61,6 +69,9 @@ export function DDropdown({
   const floatingRef = useRef<HTMLDivElement>(null);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
+  const isMobile = useIsMobileOverlay();
+  const drawerMounted = usePresence(open && isMobile, 220);
+  const shouldRender = isMobile ? drawerMounted : open;
 
   const setOpen = useCallback(
     (next: boolean | ((current: boolean) => boolean)) => {
@@ -78,7 +89,7 @@ export function DDropdown({
   }, [onClose, open, setOpen]);
 
   const { style, positioned } = useFloatingPosition({
-    open,
+    open: open && !isMobile,
     referenceRef,
     floatingRef,
     placement,
@@ -89,6 +100,11 @@ export function DDropdown({
     scrollBehavior,
     onRequestClose: close,
   });
+
+  useEffect(() => {
+    if (!isMobile || !drawerMounted) return;
+    return lockDocumentScroll();
+  }, [drawerMounted, isMobile]);
 
   useEffect(() => {
     if (!open) return;
@@ -138,36 +154,90 @@ export function DDropdown({
       >
         {trigger({ open })}
       </div>
-      {open && typeof document !== "undefined"
+      {shouldRender && typeof document !== "undefined"
         ? createPortal(
-            <div
-              ref={floatingRef}
-              role={contentRole}
-              tabIndex={-1}
-              style={style}
-              data-ds-component="dropdown"
-              data-ds-surface="floating"
-              data-positioned={positioned ? "true" : "false"}
-              data-scroll-behavior={scrollBehavior}
-              onClick={(event) => {
-                if (!closeOnItemClick) return;
-                const target = event.target as HTMLElement;
-                if (
-                  target.closest(
-                    "button, [role='option'], [role='menuitem'], a",
+            isMobile ? (
+              <div
+                data-ds-component="dropdown"
+                data-ds-surface="drawer"
+                data-state={open ? "open" : "closed"}
+                className="fixed inset-0 z-9999 flex items-end justify-center overflow-hidden"
+              >
+                <div
+                  aria-hidden="true"
+                  data-state={open ? "open" : "closed"}
+                  className="ds-overlay-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-[1px]"
+                  onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) close();
+                  }}
+                />
+                <div
+                  ref={floatingRef}
+                  role={contentRole}
+                  aria-modal={contentRole === "dialog" ? true : undefined}
+                  tabIndex={-1}
+                  data-ds-component="dropdown"
+                  data-ds-surface="drawer"
+                  data-state={open ? "open" : "closed"}
+                  onClick={(event) => {
+                    if (!closeOnItemClick) return;
+                    const target = event.target as HTMLElement;
+                    if (
+                      target.closest(
+                        "button, [role='option'], [role='menuitem'], a",
+                      )
+                    )
+                      close();
+                  }}
+                  className="ds-drawer-panel relative z-10 flex max-h-[min(88dvh,calc(100dvh-16px))] w-full flex-col overflow-hidden rounded-t-2xl border-t border-(--color-border) bg-(--color-surface) pb-[max(12px,env(safe-area-inset-bottom))] shadow-(--shadow-lg) outline-none"
+                >
+                  <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-(--color-border)" />
+                  {mobileHeader ? (
+                    <div className="shrink-0 border-b border-(--color-border) p-2">
+                      {mobileHeader}
+                    </div>
+                  ) : null}
+                  <div
+                    className={cn(
+                      "min-h-0 flex-1 overscroll-contain",
+                      contentPadding && "py-1",
+                      contentClassName,
+                    )}
+                  >
+                    {children}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div
+                ref={floatingRef}
+                role={contentRole}
+                tabIndex={-1}
+                style={style}
+                data-ds-component="dropdown"
+                data-ds-surface="floating"
+                data-positioned={positioned ? "true" : "false"}
+                data-scroll-behavior={scrollBehavior}
+                onClick={(event) => {
+                  if (!closeOnItemClick) return;
+                  const target = event.target as HTMLElement;
+                  if (
+                    target.closest(
+                      "button, [role='option'], [role='menuitem'], a",
+                    )
                   )
-                )
-                  close();
-              }}
-              className={cn(
-                "z-9999 min-w-35 overflow-hidden rounded-(--radius-panel) border border-(--color-border) bg-(--color-surface) shadow-(--shadow-lg) outline-none",
-                contentPadding && "py-1",
-                positioned && "animate-[dropdown-in_150ms_ease-out]",
-                contentClassName,
-              )}
-            >
-              {children}
-            </div>,
+                    close();
+                }}
+                className={cn(
+                  "z-9999 min-w-35 overflow-hidden rounded-(--radius-panel) border border-(--color-border) bg-(--color-surface) shadow-(--shadow-lg) outline-none",
+                  contentPadding && "py-1",
+                  positioned && "animate-[dropdown-in_150ms_ease-out]",
+                  contentClassName,
+                )}
+              >
+                {children}
+              </div>
+            ),
             document.body,
           )
         : null}

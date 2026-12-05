@@ -103,7 +103,7 @@ export const DTextarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
               onNativeChange?.(event);
             }}
             className={cn(
-              "min-h-20 w-full resize-y rounded-(--radius-control) border bg-(--color-surface) px-3 py-2 text-sm text-(--color-text) transition-colors duration-150 placeholder:text-(--color-text-muted)/60 focus:border-(--color-brand) focus:outline-none focus:ring-2 focus:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50 read-only:bg-(--color-surface-muted)",
+              "min-h-20 w-full resize-y rounded-(--radius-control) border bg-(--color-surface) px-3 py-2 text-sm text-(--color-text) transition-colors duration-150 placeholder:text-(--color-text-muted)/60 focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50 read-only:bg-(--color-surface-muted)",
               error
                 ? "border-(--color-danger) focus:ring-(--color-danger)/20"
                 : "border-(--color-border)",

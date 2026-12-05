@@ -113,9 +113,10 @@ function DialogRoot({
 
   return createPortal(
     <div
+      data-state={open ? 'open' : 'closed'}
       className={cn(
-        'fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-[1px] transition-opacity duration-200 motion-reduce:transition-none sm:items-center sm:p-4',
-        open ? 'opacity-100' : 'pointer-events-none opacity-0',
+        'ds-overlay-backdrop fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-950/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4',
+        !open && 'pointer-events-none',
         overlayClassName,
       )}
       onMouseDown={(event) => {
@@ -130,6 +131,7 @@ function DialogRoot({
         aria-labelledby={ariaLabelledBy}
         data-ds-component="dialog"
         data-ds-surface="modal"
+        data-state={open ? 'open' : 'closed'}
         tabIndex={-1}
         className={className}
       >
@@ -196,8 +198,7 @@ export function DDialog({
       ariaLabel={ariaLabel ?? (typeof title === 'string' ? title : 'DDialog')}
       overlayClassName={overlayClassName}
       className={cn(
-        'flex max-h-[90vh] w-full flex-col rounded-t-2xl bg-[var(--color-surface)] shadow-[var(--shadow-lg)] transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none sm:max-h-[85vh] sm:rounded-[var(--radius-panel)]',
-        open ? 'translate-y-0 opacity-100 sm:scale-100' : 'translate-y-6 opacity-0 sm:translate-y-0 sm:scale-[0.98]',
+        'ds-modal-panel flex max-h-[90dvh] w-full flex-col rounded-t-2xl bg-[var(--color-surface)] shadow-[var(--shadow-lg)] sm:max-h-[85vh] sm:rounded-[var(--radius-panel)]',
         sizeClasses[size],
         className,
       )}

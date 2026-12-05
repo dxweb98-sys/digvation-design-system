@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { DCombobox } from './combobox';
+import { DAutocomplete } from './autocomplete';
 import type { SelectOption } from '../select';
 
 function deferred<T>() {
@@ -15,7 +15,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-describe('DCombobox async behavior', () => {
+describe('DAutocomplete async behavior', () => {
   it('ignores stale async responses from an older query', async () => {
     const first = deferred<readonly SelectOption[]>();
     const second = deferred<readonly SelectOption[]>();
@@ -25,7 +25,7 @@ describe('DCombobox async behavior', () => {
       return second.promise;
     });
 
-    render(<DCombobox ariaLabel="Customer" debounceMs={0} fetchOptions={fetchOptions} />);
+    render(<DAutocomplete ariaLabel="Customer" debounceMs={0} fetchOptions={fetchOptions} />);
     const input = screen.getByRole('combobox', { name: 'Customer' });
 
     fireEvent.focus(input);
@@ -58,7 +58,7 @@ describe('DCombobox async behavior', () => {
       const [key, setKey] = useState(0);
       return (
         <>
-          <DCombobox ariaLabel="City" debounceMs={0} fetchOptions={fetchOptions} refetchKey={key} />
+          <DAutocomplete ariaLabel="City" debounceMs={0} fetchOptions={fetchOptions} refetchKey={key} />
           <button type="button" onClick={() => setKey((value) => value + 1)}>Refresh options</button>
         </>
       );
@@ -79,7 +79,7 @@ describe('DCombobox async behavior', () => {
     });
 
     render(
-      <DCombobox
+      <DAutocomplete
         ariaLabel="Remote option"
         debounceMs={0}
         fetchOptions={fetchOptions}

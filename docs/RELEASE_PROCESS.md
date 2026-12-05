@@ -116,7 +116,8 @@ Manual smoke pass:
 
 - DInput: text, password, clear, currency
 - DSelect: open/select/clear/keyboard
-- DCombobox: local search, async search, stale response protection, refetch
+- DAutocomplete: local/async single-value search, stale response protection, refetch
+- DCombobox: searchable multi-selection, keyboard navigation, removable selected values
 - floating overlays: first open, scroll down/up, nested scrolling, resize, collision/flip
 - DDatePicker / DTimePicker / DRangeDatePicker
 - DNotificationPanel

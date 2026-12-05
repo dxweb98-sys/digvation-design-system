@@ -18,7 +18,8 @@ The local docs app contains interactive previews and copyable usage snippets. Th
 | `DCurrencyInput` | Controlled money field with live localized presentation | `value`, `onValueChange`, `currencySymbol`, `groupSeparator`, `decimalSeparator` |
 | `DTextarea` | Canonical multiline field | `label`, `value`, `onChange(value,event)`, `clearable`, `error`, `hint` |
 | `DSelect` | Simple single-selection control; searchable/async props retained for compatibility | `options`, `value`, `onChange`, `clearable`, `scrollBehavior` |
-| `DCombobox` | Search/autocomplete/create/async option control | `fetchOptions`, `refetchKey`, `onFetchError`, `allowCreate`, `onCreateOption`, `renderOption`, `debounceMs`, `scrollBehavior` |
+| `DAutocomplete` | Search/autocomplete/create/async single-value control | `value`, `onChange`, `fetchOptions`, `refetchKey`, `allowCreate`, `onCreateOption`, `renderOption`, `debounceMs` |
+| `DCombobox` | Searchable async multi-selection control | `value[]`, `onChange(values)`, `fetchOptions`, `refetchKey`, `onFetchError`, `renderOption`, `debounceMs`, `scrollBehavior` |
 | `DSearchInput` | Debounced search field | `value`, `onChange`, `debounceMs`, `placeholder` |
 | `DCheckbox` | Boolean checkbox | Native checkbox props |
 | `DRadio` | Radio selection | Native radio props |
@@ -34,7 +35,7 @@ The local docs app contains interactive previews and copyable usage snippets. Th
 
 `DDatePicker` keeps `variant="date"` as the default and preserves its existing `YYYY-MM-DD` value contract. `variant="date-hour"` and `variant="date-time"` emit local ISO-like values in `YYYY-MM-DDTHH:mm` form. `DTimePicker` uses canonical `HH:mm`; its `hour` variant always normalizes minutes to `00`.
 
-For new work, keep `DSelect` simple/static-first and use `DCombobox` when the user types to filter/search or options are fetched from an API.
+For new work, keep `DSelect` simple/static-first, use `DAutocomplete` for searchable single values, and use `DCombobox` when users need searchable multi-selection.
 
 ## Localization
 

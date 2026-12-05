@@ -92,10 +92,10 @@ function TimePickerContent({
   return (
     <div
       className={cn(
-        "p-3",
+        "w-full p-3 sm:w-auto",
         variant === "hour"
-          ? "w-[min(232px,calc(100vw-16px))]"
-          : "w-[min(320px,calc(100vw-16px))]",
+          ? "sm:w-[min(232px,calc(100vw-16px))]"
+          : "sm:w-[min(320px,calc(100vw-16px))]",
       )}
     >
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -197,7 +197,7 @@ export function DTimePicker({
               disabled={disabled}
               aria-invalid={Boolean(error) || undefined}
               className={cn(
-                "flex w-full items-center gap-2 rounded-(--radius-control) border bg-(--color-surface) text-left text-(--color-text) transition-colors focus:border-(--color-brand) focus:outline-none focus:ring-2 focus:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
+                "flex w-full items-center gap-2 rounded-(--radius-control) border bg-(--color-surface) text-left text-(--color-text) transition-colors focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
                 s.input,
                 error ? "border-(--color-danger)" : "border-(--color-border)",
                 !display && "text-(--color-text-muted)/60",

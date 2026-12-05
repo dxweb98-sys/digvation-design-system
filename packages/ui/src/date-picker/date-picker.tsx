@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "../cn";
 import {
@@ -14,6 +15,11 @@ import {
   useDropdownClose,
   type FloatingScrollBehavior,
 } from "../dropdown";
+import {
+  useIsMobileOverlay,
+  usePresence,
+} from "../internal/overlay/use-overlay";
+import { lockDocumentScroll } from "../internal/scroll-lock";
 import { TimePickerPanel } from "../internal/time/time-picker-panel";
 import {
   getCurrentTimeValue,
@@ -193,6 +199,7 @@ export interface DatePickerProps {
  * this time popover as an outside click.
  */
 function TimePickerPopover({
+  open,
   value,
   precision,
   minuteStep,
@@ -201,6 +208,7 @@ function TimePickerPopover({
   onCancel,
   onSelect,
 }: {
+  open: boolean;
   value: string;
   precision: TimePrecision;
   minuteStep: DatePickerMinuteStep;
@@ -210,6 +218,7 @@ function TimePickerPopover({
   onSelect: (value: string) => void;
 }) {
   const { t } = useDLocalization();
+  const isMobile = useIsMobileOverlay();
 
   const popoverRef = useRef<HTMLDivElement>(null);
   const interactedRef = useRef(false);
@@ -233,6 +242,8 @@ function TimePickerPopover({
   }, [value, precision, minuteStep]);
 
   const updatePosition = () => {
+    if (isMobile) return;
+
     const root = rootRef.current;
     const trigger = triggerRef.current;
     const popover = popoverRef.current;
@@ -294,6 +305,8 @@ function TimePickerPopover({
   };
 
   useLayoutEffect(() => {
+    if (isMobile) return;
+
     updatePosition();
 
     const handleViewportChange = () => updatePosition();
@@ -305,7 +318,12 @@ function TimePickerPopover({
       window.removeEventListener("resize", handleViewportChange);
       window.removeEventListener("scroll", handleViewportChange, true);
     };
-  }, []);
+  }, [isMobile]);
+
+  useEffect(() => {
+    if (!open || !isMobile) return;
+    return lockDocumentScroll();
+  }, [isMobile, open]);
 
   const markInteraction = () => {
     interactedRef.current = true;
@@ -335,26 +353,9 @@ function TimePickerPopover({
     onSelect(normalized);
   };
 
-  return (
-    <div
-      ref={popoverRef}
-      role="dialog"
-      aria-modal="false"
-      className="absolute z-50 w-[min(300px,calc(100vw-24px))] overflow-hidden rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) shadow-xl"
-      style={{
-        left: position.left,
-        top: position.top,
-      }}
-      onPointerDown={(event) => {
-        event.stopPropagation();
-        markInteraction();
-      }}
-      onMouseDown={(event) => event.stopPropagation()}
-      onClick={(event) => event.stopPropagation()}
-      onKeyDownCapture={markInteraction}
-      onWheelCapture={markInteraction}
-    >
-      <div className="flex items-start justify-between gap-3 border-b border-(--color-border) px-3 py-3">
+  const content = (
+    <>
+      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-(--color-border) px-3 py-3">
         <div>
           <p className="text-xs font-semibold text-(--color-text)">
             {t("datePicker.time")}
@@ -373,7 +374,12 @@ function TimePickerPopover({
         </span>
       </div>
 
-      <div className="px-3 py-3">
+      <div
+        className={cn(
+          "px-3 py-3",
+          isMobile && "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+        )}
+      >
         <TimePickerPanel
           value={draftTime}
           variant={precision}
@@ -382,7 +388,7 @@ function TimePickerPopover({
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-(--color-border) bg-(--color-surface) px-3 py-2.5">
+      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-(--color-border) bg-(--color-surface) px-3 py-2.5">
         <button
           type="button"
           onPointerDown={(event) => event.stopPropagation()}
@@ -415,6 +421,75 @@ function TimePickerPopover({
           {t("common.apply")}
         </button>
       </div>
+    </>
+  );
+
+  if (isMobile) {
+    return createPortal(
+      <div
+        data-ds-component="date-picker-time"
+        data-ds-surface="drawer"
+        data-state={open ? "open" : "closed"}
+        className="fixed inset-0 z-[10000] flex items-end justify-center overflow-hidden"
+        onPointerDown={(event) => event.stopPropagation()}
+        onMouseDown={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            onCancel();
+          }
+        }}
+      >
+        <div
+          aria-hidden="true"
+          data-state={open ? "open" : "closed"}
+          className="ds-overlay-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-[1px]"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) onCancel();
+          }}
+        />
+        <div
+          ref={popoverRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("datePicker.time")}
+          data-state={open ? "open" : "closed"}
+          className="ds-drawer-panel relative z-10 flex max-h-[min(88dvh,calc(100dvh-16px))] w-full flex-col overflow-hidden rounded-t-2xl border-t border-(--color-border) bg-(--color-surface) pb-[max(12px,env(safe-area-inset-bottom))] shadow-(--shadow-lg) outline-none"
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            markInteraction();
+          }}
+          onKeyDownCapture={markInteraction}
+          onWheelCapture={markInteraction}
+        >
+          <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-(--color-border)" />
+          {content}
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+
+  return (
+    <div
+      ref={popoverRef}
+      role="dialog"
+      aria-modal="false"
+      className="absolute z-50 w-[min(300px,calc(100vw-24px))] overflow-hidden rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) shadow-xl"
+      style={{
+        left: position.left,
+        top: position.top,
+      }}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        markInteraction();
+      }}
+      onMouseDown={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
+      onKeyDownCapture={markInteraction}
+      onWheelCapture={markInteraction}
+    >
+      {content}
     </div>
   );
 }
@@ -464,6 +539,8 @@ function DatePickerContent({
   const [draftDate, setDraftDate] = useState(selectedDateValue);
   const [draftTime, setDraftTime] = useState(selectedTimeValue);
   const [timePopoverOpen, setTimePopoverOpen] = useState(false);
+  const isMobile = useIsMobileOverlay();
+  const timeDrawerMounted = usePresence(timePopoverOpen && isMobile, 220);
   const rootRef = useRef<HTMLDivElement>(null);
   const timeTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -554,7 +631,9 @@ function DatePickerContent({
       ref={rootRef}
       className={cn(
         "relative",
-        variant === "date" ? "w-70" : "w-[min(340px,calc(100vw-16px))]",
+        variant === "date"
+          ? "w-full sm:w-70"
+          : "w-full sm:w-[min(340px,calc(100vw-16px))]",
       )}
     >
       <div className="flex max-h-[min(560px,calc(100dvh-24px))] flex-col overflow-hidden rounded-(--radius-card) bg-(--color-surface)">
@@ -719,8 +798,9 @@ function DatePickerContent({
         </div>
       </div>
 
-      {timePopoverOpen ? (
+      {timePopoverOpen || timeDrawerMounted ? (
         <TimePickerPopover
+          open={timePopoverOpen}
           value={draftTime}
           precision={precision}
           minuteStep={minuteStep}
@@ -781,7 +861,7 @@ export function DDatePicker({
       <DDropdown
         contentRole="dialog"
         contentPadding={false}
-        contentClassName="!overflow-visible"
+        contentClassName="overflow-y-auto overscroll-contain sm:!overflow-visible"
         scrollBehavior={scrollBehavior}
         trigger={() => (
           <div className="relative">
@@ -791,7 +871,7 @@ export function DDatePicker({
               disabled={disabled}
               aria-invalid={Boolean(error) || undefined}
               className={cn(
-                "flex w-full items-center gap-2 rounded-(--radius-control) border bg-(--color-surface) text-left text-(--color-text) transition-colors focus:border-(--color-brand) focus:outline-none focus:ring-2 focus:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
+                "flex w-full items-center gap-2 rounded-(--radius-control) border bg-(--color-surface) text-left text-(--color-text) transition-colors focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
                 s.input,
                 error ? "border-(--color-danger)" : "border-(--color-border)",
                 !display && "text-(--color-text-muted)/60",

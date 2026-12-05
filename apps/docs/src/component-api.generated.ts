@@ -74,7 +74,7 @@ export const generatedComponentApi = {
       "source": "alert/alert.tsx",
       "description": "",
       "extends": [
-        "extends Omit<HTMLAttributes<HTMLDivElement>, 'title'>"
+        "extends Omit<\n  HTMLAttributes<HTMLDivElement>,\n  \"title\"\n>"
       ],
       "props": [
         {
@@ -94,6 +94,170 @@ export const generatedComponentApi = {
           "type": "ReactNode",
           "required": false,
           "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        }
+      ]
+    },
+    "AutocompleteProps": {
+      "name": "AutocompleteProps",
+      "source": "autocomplete/autocomplete.tsx",
+      "description": "",
+      "extends": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Visible field/component label."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Text shown while no value or selection is present."
+        },
+        {
+          "name": "options",
+          "type": "readonly SelectOption[]",
+          "required": false,
+          "description": "Available selection options."
+        },
+        {
+          "name": "value",
+          "type": "string | number | null",
+          "required": false,
+          "description": "Controlled value. Keep this in application state and update it from the matching change callback."
+        },
+        {
+          "name": "size",
+          "type": "InputSize",
+          "required": false,
+          "description": "Component size preset. Keep the same size across controls in one form row."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string | number | null) => void",
+          "required": false,
+          "description": "Primary change callback. Check the declared type for the exact value/event contract."
+        },
+        {
+          "name": "fetchOptions",
+          "type": "(search: string) => Promise<readonly SelectOption[]>",
+          "required": false,
+          "description": "Async option loader. Receives the current search query and returns options."
+        },
+        {
+          "name": "refetchKey",
+          "type": "string | number | boolean | null",
+          "required": false,
+          "description": "Change this value when external dependencies change to request fresh async options."
+        },
+        {
+          "name": "onFetchError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "description": "Called when async option loading fails."
+        },
+        {
+          "name": "asyncErrorMessage",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Error content. When present it also drives the component error visual state."
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Supporting text shown when there is no error."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disables user interaction and applies the disabled visual state."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows a clear affordance when a value exists."
+        },
+        {
+          "name": "containerClassName",
+          "type": "string",
+          "required": false,
+          "description": "Additional class names for the outer field/container wrapper."
+        },
+        {
+          "name": "renderEmpty",
+          "type": "(inputValue: string) => ReactNode",
+          "required": false,
+          "description": "Custom empty-state renderer."
+        },
+        {
+          "name": "allowCreate",
+          "type": "boolean",
+          "required": false,
+          "description": "Allows creating a value that does not already exist in the option list."
+        },
+        {
+          "name": "onCreateOption",
+          "type": "(value: string) => void",
+          "required": false,
+          "description": "Called when the user confirms creation of a new option."
+        },
+        {
+          "name": "renderCreateOption",
+          "type": "(inputValue: string, onClick: () => void) => ReactNode",
+          "required": false,
+          "description": "Render callback for customizing presentation while keeping behavior owned by the design-system component."
+        },
+        {
+          "name": "renderOption",
+          "type": "(option: SelectOption, isSelected: boolean) => ReactNode",
+          "required": false,
+          "description": "Custom renderer for an option while preserving component selection behavior."
+        },
+        {
+          "name": "onSearchChange",
+          "type": "(query: string) => void",
+          "required": false,
+          "description": "Called when the search query changes."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows a loading/busy state and prevents conflicting interaction where appropriate."
+        },
+        {
+          "name": "idleMessage",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "debounceMs",
+          "type": "number",
+          "required": false,
+          "description": "Delay in milliseconds before search/async work is triggered."
+        },
+        {
+          "name": "scrollBehavior",
+          "type": "FloatingScrollBehavior",
+          "required": false,
+          "description": "Controls anchored popup behavior while the page or a scroll ancestor moves: reposition, close, or lock."
         }
       ]
     },
@@ -275,9 +439,9 @@ export const generatedComponentApi = {
         },
         {
           "name": "value",
-          "type": "string | number | null",
+          "type": "readonly ComboboxValue[]",
           "required": false,
-          "description": "Controlled value. Keep this in application state and update it from the matching change callback."
+          "description": "Selected values. Omit to let the component manage them internally."
         },
         {
           "name": "size",
@@ -287,7 +451,7 @@ export const generatedComponentApi = {
         },
         {
           "name": "onChange",
-          "type": "(value: string | number | null) => void",
+          "type": "(value: ComboboxValue[]) => void",
           "required": false,
           "description": "Primary change callback. Check the declared type for the exact value/event contract."
         },
@@ -410,6 +574,12 @@ export const generatedComponentApi = {
           "type": "FloatingScrollBehavior",
           "required": false,
           "description": "Controls anchored popup behavior while the page or a scroll ancestor moves: reposition, close, or lock."
+        },
+        {
+          "name": "maxItems",
+          "type": "number",
+          "required": false,
+          "description": "Optional cap for the number of selected items."
         }
       ]
     },
@@ -1124,6 +1294,12 @@ export const generatedComponentApi = {
           "description": "Disable the generic vertical panel padding when a component owns its inner spacing."
         },
         {
+          "name": "mobileHeader",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Sticky content rendered above the mobile drawer body, e.g. a search field."
+        },
+        {
           "name": "offset",
           "type": "number",
           "required": false,
@@ -1695,6 +1871,172 @@ export const generatedComponentApi = {
           "name": "decimalSeparator",
           "type": "string",
           "required": false,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        }
+      ]
+    },
+    "ComboboxListProps": {
+      "name": "ComboboxListProps",
+      "source": "internal/combobox/combobox-list.tsx",
+      "description": "",
+      "extends": [],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "activeIndex",
+          "type": "number",
+          "required": true,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "options",
+          "type": "readonly SelectOption[]",
+          "required": true,
+          "description": "Available selection options."
+        },
+        {
+          "name": "isSelected",
+          "type": "(option: SelectOption) => boolean",
+          "required": true,
+          "description": "Boolean feature/state toggle. See the live playground when available."
+        },
+        {
+          "name": "onHover",
+          "type": "(index: number) => void",
+          "required": true,
+          "description": "Callback invoked for Hover behavior. Keep side effects in the consumer and use the declared arguments as the contract."
+        },
+        {
+          "name": "onSelect",
+          "type": "(option: SelectOption) => void",
+          "required": true,
+          "description": "Callback invoked for Select behavior. Keep side effects in the consumer and use the declared arguments as the contract."
+        },
+        {
+          "name": "renderOption",
+          "type": "(option: SelectOption, isSelected: boolean) => ReactNode",
+          "required": false,
+          "description": "Custom renderer for an option while preserving component selection behavior."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": true,
+          "description": "Shows a loading/busy state and prevents conflicting interaction where appropriate."
+        },
+        {
+          "name": "fetching",
+          "type": "boolean",
+          "required": true,
+          "description": "Boolean feature/state toggle. See the live playground when available."
+        },
+        {
+          "name": "error",
+          "type": "unknown",
+          "required": true,
+          "description": "Error content. When present it also drives the component error visual state."
+        },
+        {
+          "name": "asyncErrorMessage",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "searchingLabel",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "showIdle",
+          "type": "boolean",
+          "required": true,
+          "description": "Boolean feature/state toggle. See the live playground when available."
+        },
+        {
+          "name": "idleMessage",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "emptyContent",
+          "type": "ReactNode",
+          "required": true,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "createContent",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "multi",
+          "type": "boolean",
+          "required": false,
+          "description": "Boolean feature/state toggle. See the live playground when available."
+        }
+      ]
+    },
+    "UseComboboxSourceOptions": {
+      "name": "UseComboboxSourceOptions",
+      "source": "internal/combobox/use-combobox-source.ts",
+      "description": "",
+      "extends": [],
+      "props": [
+        {
+          "name": "options",
+          "type": "readonly SelectOption[]",
+          "required": true,
+          "description": "Available selection options."
+        },
+        {
+          "name": "fetchOptions",
+          "type": "(search: string) => Promise<readonly SelectOption[]>",
+          "required": false,
+          "description": "Async option loader. Receives the current search query and returns options."
+        },
+        {
+          "name": "refetchKey",
+          "type": "string | number | boolean | null",
+          "required": false,
+          "description": "Change this value when external dependencies change to request fresh async options."
+        },
+        {
+          "name": "onFetchError",
+          "type": "(error: unknown) => void",
+          "required": false,
+          "description": "Called when async option loading fails."
+        },
+        {
+          "name": "debounceMs",
+          "type": "number",
+          "required": true,
+          "description": "Delay in milliseconds before search/async work is triggered."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "description": "Controlled open state for popups/dialog-like components."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": true,
+          "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
+        },
+        {
+          "name": "values",
+          "type": "readonly (string | number)[]",
+          "required": true,
           "description": "Configure this prop according to its declared type. Native inherited props keep the semantics of the underlying HTML element."
         }
       ]
@@ -3427,7 +3769,13 @@ export const generatedComponentApi = {
       "name": "DAlert",
       "source": "alert/alert.tsx",
       "description": "Exported helper from the same component module. Use the signature shown below as the public contract.",
-      "signature": "DAlert({ variant = 'info', title, icon, className, children, ...props }: AlertProps): inferred"
+      "signature": "DAlert({\n  variant = \"info\",\n  title,\n  icon,\n  className,\n  children,\n  ...props\n}: AlertProps): inferred"
+    },
+    "DAutocomplete": {
+      "name": "DAutocomplete",
+      "source": "autocomplete/autocomplete.tsx",
+      "description": "Single-value searchable input. Typing filters the options and, when `allowCreate` is enabled, the typed value can be selected even when it does not exist yet. On mobile the trigger becomes a display button and the search field moves into the bottom drawer, so the query and the results are visible together.",
+      "signature": "DAutocomplete({\n  label,\n  placeholder,\n  options = [],\n  value,\n  size = \"md\",\n  onChange,\n  fetchOptions,\n  refetchKey,\n  onFetchError,\n  asyncErrorMessage,\n  error,\n  hint,\n  disabled = false,\n  clearable = true,\n  containerClassName,\n  allowCreate = false,\n  onCreateOption,\n  renderEmpty,\n  renderCreateOption,\n  renderOption,\n  onSearchChange,\n  loading = false,\n  idleMessage,\n  ariaLabel,\n  debounceMs = 300,\n  scrollBehavior = \"reposition\",\n}: AutocompleteProps): inferred"
     },
     "DAvatar": {
       "name": "DAvatar",
@@ -3504,8 +3852,8 @@ export const generatedComponentApi = {
     "DCombobox": {
       "name": "DCombobox",
       "source": "combobox/combobox.tsx",
-      "description": "Exported helper from the same component module. Use the signature shown below as the public contract.",
-      "signature": "DCombobox({\r\n  label,\r\n  placeholder,\r\n  options = [],\r\n  value,\r\n  size = \"md\",\r\n  onChange,\r\n  fetchOptions,\r\n  refetchKey,\r\n  onFetchError,\r\n  asyncErrorMessage,\r\n  error,\r\n  hint,\r\n  disabled = false,\r\n  clearable = true,\r\n  containerClassName,\r\n  allowCreate = false,\r\n  onCreateOption,\r\n  renderEmpty,\r\n  renderCreateOption,\r\n  renderOption,\r\n  onSearchChange,\r\n  loading = false,\r\n  idleMessage,\r\n  ariaLabel,\r\n  debounceMs = 300,\r\n  scrollBehavior = \"reposition\",\r\n}: ComboboxProps): inferred"
+      "description": "Multi-select searchable input. Selected values render as removable chips; options can be searched, and with `allowCreate` a typed value that does not exist yet can be added as a new chip. On mobile the search field moves into the bottom drawer so the query and results stay visible together.",
+      "signature": "DCombobox({\n  label,\n  placeholder,\n  options = [],\n  value,\n  size = \"md\",\n  onChange,\n  fetchOptions,\n  refetchKey,\n  onFetchError,\n  asyncErrorMessage,\n  error,\n  hint,\n  disabled = false,\n  clearable = true,\n  containerClassName,\n  allowCreate = false,\n  onCreateOption,\n  renderEmpty,\n  renderCreateOption,\n  renderOption,\n  onSearchChange,\n  loading = false,\n  idleMessage,\n  ariaLabel,\n  debounceMs = 300,\n  scrollBehavior = \"reposition\",\n  maxItems,\n}: ComboboxProps): inferred"
     },
     "DConfirmDialog": {
       "name": "DConfirmDialog",
@@ -3565,7 +3913,7 @@ export const generatedComponentApi = {
       "name": "DDropdown",
       "source": "dropdown/dropdown.tsx",
       "description": "Exported helper from the same component module. Use the signature shown below as the public contract.",
-      "signature": "DDropdown({\r\n  trigger,\r\n  children,\r\n  placement = \"bottom-start\",\r\n  matchWidth = false,\r\n  onClose,\r\n  closeOnItemClick = false,\r\n  closeOnEsc = true,\r\n  open: controlledOpen,\r\n  onOpenChange,\r\n  contentRole = \"menu\",\r\n  className,\r\n  contentClassName,\r\n  contentPadding = true,\r\n  offset = 6,\r\n  minWidth = 140,\r\n  viewportPadding = 8,\r\n  scrollBehavior = \"reposition\",\r\n}: DropdownProps): inferred"
+      "signature": "DDropdown({\r\n  trigger,\r\n  children,\r\n  placement = \"bottom-start\",\r\n  matchWidth = false,\r\n  onClose,\r\n  closeOnItemClick = false,\r\n  closeOnEsc = true,\r\n  open: controlledOpen,\r\n  onOpenChange,\r\n  contentRole = \"menu\",\r\n  className,\r\n  contentClassName,\r\n  contentPadding = true,\r\n  mobileHeader,\r\n  offset = 6,\r\n  minWidth = 140,\r\n  viewportPadding = 8,\r\n  scrollBehavior = \"reposition\",\r\n}: DropdownProps): inferred"
     },
     "DEmptyState": {
       "name": "DEmptyState",
@@ -3723,6 +4071,18 @@ export const generatedComponentApi = {
       "description": "Parsing helper. Converts a presentation/input value back into the canonical value expected by application state.",
       "signature": "parseCurrencyInputValue(value: string, { groupSeparator = \".\", decimalSeparator = \",\" }: CurrencyFormatOptions): string"
     },
+    "ComboboxList": {
+      "name": "ComboboxList",
+      "source": "internal/combobox/combobox-list.tsx",
+      "description": "Exported helper from the same component module. Use the signature shown below as the public contract.",
+      "signature": "ComboboxList({\n  id,\n  activeIndex,\n  options,\n  isSelected,\n  onHover,\n  onSelect,\n  renderOption,\n  loading,\n  fetching,\n  error,\n  asyncErrorMessage,\n  searchingLabel,\n  showIdle,\n  idleMessage,\n  emptyContent,\n  createContent,\n  multi = false,\n}: ComboboxListProps): inferred"
+    },
+    "useComboboxSource": {
+      "name": "useComboboxSource",
+      "source": "internal/combobox/use-combobox-source.ts",
+      "description": "Shared data source for the searchable choice components. Handles the async debounce, stale-response guards, local filtering and resolution of the selected values back to their options.",
+      "signature": "useComboboxSource({\n  options,\n  fetchOptions,\n  refetchKey,\n  onFetchError,\n  debounceMs,\n  open,\n  search,\n  values,\n}: UseComboboxSourceOptions): inferred"
+    },
     "useFloatingPosition": {
       "name": "useFloatingPosition",
       "source": "internal/floating/use-floating-position.ts",
@@ -3788,6 +4148,24 @@ export const generatedComponentApi = {
       "source": "internal/icons.tsx",
       "description": "Exported helper from the same component module. Use the signature shown below as the public contract.",
       "signature": "CheckIcon({ size = 16, className, ...props }: IconProps): inferred"
+    },
+    "useMediaQuery": {
+      "name": "useMediaQuery",
+      "source": "internal/overlay/use-overlay.ts",
+      "description": "React hook exported by the design system. Call it only inside React components/hooks and follow its returned contract.",
+      "signature": "useMediaQuery(query: string): inferred"
+    },
+    "useIsMobileOverlay": {
+      "name": "useIsMobileOverlay",
+      "source": "internal/overlay/use-overlay.ts",
+      "description": "React hook exported by the design system. Call it only inside React components/hooks and follow its returned contract.",
+      "signature": "useIsMobileOverlay(): inferred"
+    },
+    "usePresence": {
+      "name": "usePresence",
+      "source": "internal/overlay/use-overlay.ts",
+      "description": "Keeps an overlay mounted long enough for its exit animation to finish. Returns `true` while open and during the exit window.",
+      "signature": "usePresence(open: boolean, exitMs: unknown): inferred"
     },
     "lockDocumentScroll": {
       "name": "lockDocumentScroll",
@@ -4039,7 +4417,7 @@ export const generatedComponentApi = {
       "name": "DToastContainer",
       "source": "toast/toast.tsx",
       "description": "Controlled viewport matching oldUi DToastContainer visuals without coupling UI to an app store.",
-      "signature": "DToastContainer({ toasts, onDismiss, className }: ToastContainerProps): inferred"
+      "signature": "DToastContainer({\n  toasts,\n  onDismiss,\n  className,\n}: ToastContainerProps): inferred"
     },
     "DToggle": {
       "name": "DToggle",

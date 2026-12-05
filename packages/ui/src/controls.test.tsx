@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { DCombobox } from './combobox';
+import { DAutocomplete } from './autocomplete';
 import { DInput } from './input';
 import { DSelect } from './select';
 import { DDataTable, getPaginationPages } from './data-table';
@@ -83,11 +83,11 @@ describe('shared field controls', () => {
     expect(active.className.split(/\s+/)).not.toContain('bg-(--color-surface-muted)');
   });
 
-  it('filters and selects a combobox option without losing text focus', () => {
+  it('filters and selects an autocomplete option without losing text focus', () => {
     function ControlledCombobox() {
       const [value, setValue] = useState('');
       return (
-        <DCombobox
+        <DAutocomplete
           ariaLabel="Employee"
           value={value}
           onChange={(next) => setValue(String(next ?? ''))}

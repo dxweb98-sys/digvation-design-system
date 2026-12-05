@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Breaking
+
+- `DCombobox` now represents searchable multi-selection and uses array values. Migrate existing single-value usage to `DAutocomplete`; see [the v2.0 migration guide](./docs/MIGRATION_V2.0.md).
+
+### Added
+
+- Added `DAutocomplete` as the single-value searchable/async control, with shared async option handling for `DCombobox`.
+
 ## 1.2.0 - 2026-12-04
 
 Backward-compatible interaction, table pagination, theming documentation, and styling refinements for `@digvation/ui`.
