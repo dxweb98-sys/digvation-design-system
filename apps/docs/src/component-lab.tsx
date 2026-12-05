@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   DAccordion,
   DAccordionItem,
+  DAutocomplete,
   DButton,
   DCheckbox,
   DCombobox,
@@ -334,12 +335,71 @@ function SelectPreview({ onCodeChange, onEvent }: InteractivePreviewProps) {
   );
 }
 
-function ComboboxPreview({ onCodeChange, onEvent }: InteractivePreviewProps) {
+function AutocompletePreview({ onCodeChange, onEvent }: InteractivePreviewProps) {
   const [value, setValue] = useState<string | number | null>("react");
   const [allowCreate, setAllowCreate] = useState(true);
   const [clearable, setClearable] = useState(true);
   const [debounceMs, setDebounceMs] = useState(300);
-  const code = `<DCombobox\n  value={value}\n  options={options}\n  allowCreate={${allowCreate}}\n  clearable={${clearable}}\n  debounceMs={${debounceMs}}\n  onChange={setValue}\n  onSearchChange={handleSearch}\n/>`;
+  const code = `<DAutocomplete\n  value={value}\n  options={options}\n  allowCreate={${allowCreate}}\n  clearable={${clearable}}\n  debounceMs={${debounceMs}}\n  onChange={setValue}\n  onSearchChange={handleSearch}\n/>`;
+  useLiveCode(code, onCodeChange);
+
+  return (
+    <PreviewLayout
+      controls={
+        <>
+          <BooleanControl
+            label="Allow create"
+            checked={allowCreate}
+            onChange={setAllowCreate}
+          />
+          <BooleanControl
+            label="Clearable"
+            checked={clearable}
+            onChange={setClearable}
+          />
+          <DInput
+            label="Debounce ms"
+            type="number"
+            size="sm"
+            clearable={false}
+            value={String(debounceMs)}
+            onChange={(next) => setDebounceMs(Number(next) || 0)}
+          />
+        </>
+      }
+    >
+      <DAutocomplete
+        label="Technology"
+        value={value}
+        options={[
+          { label: "React", value: "react" },
+          { label: "Next.js", value: "next" },
+          { label: "TypeScript", value: "ts" },
+        ]}
+        allowCreate={allowCreate}
+        clearable={clearable}
+        debounceMs={debounceMs}
+        onSearchChange={(query) =>
+          onEvent(`onSearchChange(${JSON.stringify(query)})`)
+        }
+        onCreateOption={(next) =>
+          onEvent(`onCreateOption(${JSON.stringify(next)})`)
+        }
+        onChange={(next) => {
+          setValue(next);
+          onEvent(`onChange(${JSON.stringify(next)})`);
+        }}
+      />
+    </PreviewLayout>
+  );
+}
+
+function ComboboxPreview({ onCodeChange, onEvent }: InteractivePreviewProps) {
+  const [value, setValue] = useState<Array<string | number>>(["react"]);
+  const [allowCreate, setAllowCreate] = useState(true);
+  const [clearable, setClearable] = useState(true);
+  const [debounceMs, setDebounceMs] = useState(300);
+  const code = `<DCombobox\n  value={values}\n  options={options}\n  allowCreate={${allowCreate}}\n  clearable={${clearable}}\n  debounceMs={${debounceMs}}\n  onChange={setValues}\n  onSearchChange={handleSearch}\n/>`;
   useLiveCode(code, onCodeChange);
 
   return (
@@ -532,6 +592,8 @@ function InteractivePreview({
     return <SelectPreview onCodeChange={onCodeChange} onEvent={onEvent} />;
   if (interfaceName === "ComboboxProps")
     return <ComboboxPreview onCodeChange={onCodeChange} onEvent={onEvent} />;
+  if (interfaceName === "AutocompleteProps")
+    return <AutocompletePreview onCodeChange={onCodeChange} onEvent={onEvent} />;
   if (interfaceName === "RangeDatePickerProps")
     return <RangePreview onCodeChange={onCodeChange} onEvent={onEvent} />;
   if (interfaceName === "AccordionProps")
