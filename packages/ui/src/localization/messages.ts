@@ -83,6 +83,8 @@ export const idMessages = {
   'combobox.empty': 'Tidak ditemukan',
   'combobox.useValue': 'Gunakan “{value}”',
   'combobox.clear': 'Hapus pilihan',
+  'combobox.done': 'Selesai',
+  'combobox.remove': 'Hapus {label}',
 
   'datePicker.placeholder': 'Pilih tanggal',
   'datePicker.today': 'Hari ini',
@@ -220,6 +222,8 @@ export const enMessages: Record<keyof typeof idMessages, string> = {
   'combobox.empty': 'No results found',
   'combobox.useValue': 'Use “{value}”',
   'combobox.clear': 'Clear selection',
+  'combobox.done': 'Done',
+  'combobox.remove': 'Remove {label}',
 
   'datePicker.placeholder': 'Select date',
   'datePicker.today': 'Today',

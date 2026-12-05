@@ -1,1 +1,6 @@
-export { DCombobox, type ComboboxOption, type ComboboxProps } from './combobox';
+export {
+  DCombobox,
+  type ComboboxOption,
+  type ComboboxProps,
+  type ComboboxValue,
+} from "./combobox";
