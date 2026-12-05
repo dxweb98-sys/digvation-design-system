@@ -135,7 +135,7 @@ export function DSearchInput({
             if (event.target.value) setActive(true);
           }}
           placeholder={resolvedPlaceholder}
-          className="cursor-pointer h-9 w-full appearance-none rounded-xl border border-(--color-border) bg-(--color-background) pl-9 pr-9 text-sm text-(--color-text) outline-none shadow-sm placeholder:text-(--color-text-muted)/70 focus:border-(--color-brand) focus:ring-2 focus:ring-(--color-brand)/20"
+          className="cursor-pointer h-9 w-full appearance-none rounded-xl border border-(--color-border) bg-(--color-background) pl-9 pr-9 text-sm text-(--color-text) outline-none shadow-sm placeholder:text-(--color-text-muted)/70 focus-visible:border-(--color-brand) focus-visible:ring-2 focus-visible:ring-(--color-brand)/20"
         />
         {localValue ? (
           <button
