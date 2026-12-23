@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added regression tests for the `DDataTable` action menu and toolbar and for the `DDatePicker` date-time Apply/Cancel footer.
+
+### Changed
+
+- `DDataTable` toolbar keeps the filter trigger and `headerActions` on one row on narrow screens and wraps them only when space runs out.
+- `DDialog` close button has a larger touch target on mobile (40px) and keeps 32px from `sm` up.
+- `DDataTable` action menu has horizontal hover inset (`px-1.5`) and the `DDatePicker` date-time footer stays fixed below the scrolling body (both already shipped; now documented and tested).
+
+### Fixed
+
+- README now documents `@digvation/ui@2.0.0` and `^2.0.0` instead of 1.0.0.
+
 ## 2.0.0 - 2026-12-05
 
 ### Breaking
