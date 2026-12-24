@@ -9,6 +9,8 @@
 ### Fixed
 - `DDataTable` toolbar keeps search, filter trigger and the header action on one row on narrow screens (the search field shrinks first) instead of pushing the action to a second row; the expanded filter area no longer overflows the card.
 - `DFilterBar` stacks controls full width on mobile, uses two columns on tablet and keeps the wrapping inline layout from `lg`. `DRangeDatePicker` trigger now respects a narrow container.
+- `DDialog` now unmounts when its exit animation actually ends (`animationend`) instead of after a fixed 220 ms, so exit timing follows the motion tokens (desktop no longer lingers, reduced motion closes at once). A 400 ms timer remains as a safety net when no animation runs.
+- `DDialog` mobile polish: close button centred with the title block, long titles and descriptions wrap, and body/footer respect the bottom safe area.
 
 ### Added
 - `DNumberTicker` and `useAnimatedNumber`: numbers count up on first appearance and on every value change, starting from the number currently shown (a new value retargets the running animation, no queue). Assistive tech always reads the final formatted value; `prefers-reduced-motion` shows it immediately. `DStatCard` ticks any numeric `value` (optional `formatValue`), `DDonutChart` a numeric `total.value` with `total.format`, and `DBarList` ticks its values (donut and bar list only with `animate`).

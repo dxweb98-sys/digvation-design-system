@@ -200,7 +200,7 @@ describe('overlay regressions', () => {
     rerender(<DDialog open={false} onClose={() => {}} title="Stable layout">Content</DDialog>);
     expect(document.body.style.overflow).toBe('hidden');
     await act(async () => {
-      await new Promise((resolve) => window.setTimeout(resolve, 240));
+      fireEvent.animationEnd(document.querySelector('[data-ds-component="dialog"]')!);
     });
     expect(document.body.style.overflow).toBe('');
   });
