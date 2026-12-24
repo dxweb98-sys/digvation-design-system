@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "../cn";
 import { useDLocalization } from "../localization";
+import { DNumberTicker } from "../number-ticker";
 import { gaugePath, gaugeRatio } from "./geometry";
 import { toneColor, type ChartTone } from "./tones";
 
@@ -8,8 +9,9 @@ export interface GaugeChartProps {
   value: number;
   max?: number;
   tone?: ChartTone;
-  centerLabel?: ReactNode;
+  centerLabel?: ReactNode | null;
   caption?: ReactNode;
+  valueText?: string;
   thickness?: "regular" | "thick";
   roundedCaps?: boolean;
   size?: number;
@@ -33,6 +35,7 @@ export function DGaugeChart({
   tone = "brand",
   centerLabel,
   caption,
+  valueText: valueTextProp,
   thickness = "thick",
   roundedCaps = true,
   size = 220,
@@ -69,7 +72,8 @@ export function DGaugeChart({
   const percent = Math.round(ratio * 100);
   const path = gaugePath(size, strokeWidth);
   const shown = Math.min(Math.max(value, 0), max);
-  const valueText = [`${percent}%`, textOf(caption)].filter(Boolean).join(", ");
+  const label = centerLabel === undefined ? (animate ? <DNumberTicker value={percent} duration={700} format={(n) => `${n}%`} /> : `${percent}%`) : centerLabel;
+  const valueText = valueTextProp ?? [`${percent}%`, textOf(caption)].filter(Boolean).join(", ");
   const cap = roundedCaps ? "round" : "butt";
   const innerDiameter = size - strokeWidth * 2 - 8;
 
@@ -101,14 +105,14 @@ export function DGaugeChart({
           />
         ) : null}
       </svg>
-      {centerLabel !== undefined || caption !== undefined ? (
+      {label !== null || caption !== undefined ? (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-0.5 text-center"
           style={{ width: innerDiameter, maxWidth: innerDiameter, bottom: roundedCaps ? strokeWidth / 2 : 0 }}
         >
-          {centerLabel !== undefined ? (
-            <span className={cn("max-w-full truncate font-semibold leading-tight tabular-nums text-(--color-text)", size < 180 ? "text-xl" : "text-3xl")}>{centerLabel}</span>
+          {label !== null ? (
+            <span className={cn("max-w-full truncate font-semibold leading-tight tabular-nums text-(--color-text)", size < 180 ? "text-xl" : "text-3xl")}>{label}</span>
           ) : null}
           {caption !== undefined ? <span className="max-w-full truncate text-xs text-(--color-text-muted)">{caption}</span> : null}
         </div>

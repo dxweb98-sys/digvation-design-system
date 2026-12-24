@@ -37,4 +37,9 @@ describe("DNumberTicker adoption", () => {
     expect(ticker(off.container)).toBeNull();
     expect(off.container.textContent).toContain("Rp 5");
   });
+
+  it("DStatCard ticks a numeric value even without formatValue", () => {
+    const { container } = render(<DStatCard label="Pesanan" value={128} />);
+    expect(ticker(container)?.querySelector(".sr-only")?.textContent).toBe("128");
+  });
 });

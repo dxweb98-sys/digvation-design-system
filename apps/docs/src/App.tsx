@@ -745,7 +745,7 @@ function TickerDemo() {
     <div className="flex flex-wrap items-center gap-4">
       <DStatCard className="max-w-xs" label="Pendapatan" value={value} formatValue={fullIdr} />
       <DButton onClick={() => setValue(Math.round(500000 + Math.random() * 5000000))}>Ubah nilai</DButton>
-      <DGaugeChart aria-label="Penyelesaian" size={160} value={value % 100} centerLabel={<DNumberTicker value={value % 100} format={(n) => `${n}%`} />} animate />
+      <DGaugeChart aria-label="Penyelesaian" size={160} value={value % 100} animate />
     </div>
   );
 }
@@ -800,7 +800,8 @@ function StatChartExamples() {
             <DStatCardGroup animate>
               <DStatCard
                 label="Pendapatan"
-                value={mode === "empty" ? "Rp 0" : "Rp 3.402.150"}
+                value={mode === "empty" ? 0 : 3402150}
+                formatValue={fullIdr}
                 loading={mode === "loading"}
                 empty={mode === "empty"}
                 delta={{ direction: "up", text: "12%" }}
@@ -808,9 +809,9 @@ function StatChartExamples() {
                 trend={[3, 5, 4, 8, 7, 11, 9, 13]}
                 trendCompare={[4, 4, 5, 6, 6, 7, 8, 8]}
               />
-              <DStatCard tone="emphasis" label="Pendapatan" value="Rp 3.402.150" loading={mode === "loading"} delta={{ direction: "up", text: "12%" }} note="dari periode lalu" trend={[3, 5, 4, 8, 7, 11, 9, 13]} trendCompare={[4, 4, 5, 6, 6, 7, 8, 8]} />
-              <DStatCard label="Biaya" value="Rp 1.120.000" loading={mode === "loading"} delta={{ direction: "up", text: "8%", sentiment: "negative" }} note="dari periode lalu" />
-              <DStatCard label="Pesanan" value="128" loading={mode === "loading"} delta={{ direction: "flat", text: "0%" }} note="dari periode lalu" icon={<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>} accent="mint" onClick={() => undefined} />
+              <DStatCard tone="emphasis" label="Pendapatan" value={3402150} formatValue={fullIdr} loading={mode === "loading"} delta={{ direction: "up", text: "12%" }} note="dari periode lalu" trend={[3, 5, 4, 8, 7, 11, 9, 13]} trendCompare={[4, 4, 5, 6, 6, 7, 8, 8]} />
+              <DStatCard label="Biaya" value={1120000} formatValue={fullIdr} loading={mode === "loading"} delta={{ direction: "up", text: "8%", sentiment: "negative" }} note="dari periode lalu" />
+              <DStatCard label="Pesanan" value={128} loading={mode === "loading"} delta={{ direction: "flat", text: "0%" }} note="dari periode lalu" icon={<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>} accent="mint" onClick={() => undefined} />
             </DStatCardGroup>
             )}
           </StateDemo>
@@ -842,7 +843,7 @@ function StatChartExamples() {
                         { id: "voucher", label: "Voucher", value: 0, tone: "sky", valueLabel: compactIdr(0) },
                       ]
                 }
-                total={{ label: "Total", value: compactIdr(3497150) }}
+                total={{ label: "Total", value: 3497150, format: compactIdr }}
               />
             </DChartFrame>
             )}
@@ -874,25 +875,25 @@ function StatChartExamples() {
                   value={mode === "empty" ? 0 : 96}
                   max={mode === "empty" ? 0 : 128}
                   empty={mode === "empty" ? "Belum ada transaksi hari ini" : undefined}
-                  centerLabel="75%"
-                  caption="96 / 128 selesai"
+                  caption={<><DNumberTicker value={96} /> / 128 selesai</>}
+                  valueText="75%, 96 / 128 selesai"
                 />
                 <dl className="m-0 mt-4 grid grid-cols-3 gap-2 border-t border-(--color-border) pt-4 text-xs text-(--color-text-muted)">
-                  <div><dt>Selesai</dt><dd className="m-0 mt-1 text-sm text-(--color-text)">96</dd></div>
-                  <div><dt>Berjalan</dt><dd className="m-0 mt-1 text-sm text-(--color-text)">20</dd></div>
-                  <div><dt>Dibatalkan</dt><dd className="m-0 mt-1 text-sm text-(--color-text)">12</dd></div>
+                  <div><dt>Selesai</dt><dd className="m-0 mt-1 text-sm text-(--color-text)"><DNumberTicker value={96} /></dd></div>
+                  <div><dt>Berjalan</dt><dd className="m-0 mt-1 text-sm text-(--color-text)"><DNumberTicker value={20} /></dd></div>
+                  <div><dt>Dibatalkan</dt><dd className="m-0 mt-1 text-sm text-(--color-text)"><DNumberTicker value={12} /></dd></div>
                 </dl>
               </DChartFrame>
               <div className="flex flex-wrap items-end gap-6">
-                <DGaugeChart aria-label="Stok tersedia" size={140} thickness="regular" tone="success" value={42} centerLabel="42%" />
-                <DGaugeChart aria-label="Anggaran terpakai" size={140} thickness="regular" tone="warning" value={180} max={150} centerLabel="100%" caption="melebihi batas" roundedCaps={false} />
-                <DGaugeChart aria-label="Kosong" size={140} thickness="regular" tone="danger" value={0} centerLabel="0%" />
+                <DGaugeChart aria-label="Stok tersedia" size={140} thickness="regular" tone="success" value={42} />
+                <DGaugeChart aria-label="Anggaran terpakai" size={140} thickness="regular" tone="warning" value={180} max={150} caption="melebihi batas" roundedCaps={false} />
+                <DGaugeChart aria-label="Kosong" size={140} thickness="regular" tone="danger" value={0} />
               </div>
             </div>
             )}
           </StateDemo>
         }
-        code={`<DGaugeChart aria-label="Penyelesaian transaksi" value={96} max={128} centerLabel="75%" caption="96 / 128 selesai" animate />`}
+        code={`<DGaugeChart aria-label="Penyelesaian transaksi" value={96} max={128} caption="96 / 128 selesai" animate />`}
       />
       <DocSection
         id="chart-line"

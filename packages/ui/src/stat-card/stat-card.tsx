@@ -237,7 +237,7 @@ export function DStatCard({
           emphasis ? "text-(--color-brand-foreground)" : "text-(--color-text)",
         )}
       >
-        {typeof value === "number" && formatValue ? <DNumberTicker value={value} format={formatValue} /> : value}
+        {typeof value === "number" ? <DNumberTicker value={value} format={formatValue} /> : value}
       </div>
       {!empty && delta ? (
         <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">

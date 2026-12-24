@@ -9,7 +9,7 @@ const fill = (container: HTMLElement) => container.querySelector(".ds-gauge-fill
 
 describe("DGaugeChart", () => {
   it("exposes a meter with value, range and text so the centre text is not the only source", () => {
-    render(<DGaugeChart aria-label="Penyelesaian transaksi" value={96} max={128} centerLabel="75%" caption="96 / 128 selesai" />);
+    render(<DGaugeChart aria-label="Penyelesaian transaksi" value={96} max={128} caption="96 / 128 selesai" />);
     const meter = screen.getByRole("meter", { name: "Penyelesaian transaksi" });
     expect(meter.getAttribute("aria-valuenow")).toBe("96");
     expect(meter.getAttribute("aria-valuemin")).toBe("0");
@@ -19,7 +19,7 @@ describe("DGaugeChart", () => {
   });
 
   it("defaults max to 100 and renders the centre label and caption", () => {
-    render(<DGaugeChart aria-label="g" value={40} centerLabel="40%" caption="cap" />);
+    render(<DGaugeChart aria-label="g" value={40} caption="cap" />);
     const meter = screen.getByRole("meter");
     expect(meter.getAttribute("aria-valuemax")).toBe("100");
     expect(meter.getAttribute("aria-valuetext")).toBe("40%, cap");
@@ -107,5 +107,20 @@ describe("DGaugeChart", () => {
     expect(screen.getByRole("status").textContent).toBe("Belum ada data.");
     expect(screen.queryByRole("meter")).toBeNull();
     nan.unmount();
+  });
+
+  it("shows the percent by default (ticking with animate) and hides it with centerLabel={null}", () => {
+    const plain = render(<DGaugeChart aria-label="g" value={75} />);
+    expect(plain.container.textContent).toContain("75%");
+    plain.unmount();
+    const ticking = render(<DGaugeChart aria-label="g" value={75} animate />);
+    expect(ticking.container.querySelector("[data-ds-component='number-ticker'] .sr-only")?.textContent).toBe("75%");
+    ticking.unmount();
+    expect(render(<DGaugeChart aria-label="g" value={75} centerLabel={null} />).container.textContent).not.toContain("75%");
+  });
+
+  it("lets valueText replace aria-valuetext when the caption is not plain text", () => {
+    const { getByRole } = render(<DGaugeChart aria-label="g" value={96} max={128} caption={<b>96 / 128</b>} valueText="75%, 96 dari 128 selesai" />);
+    expect(getByRole("meter").getAttribute("aria-valuetext")).toBe("75%, 96 dari 128 selesai");
   });
 });
