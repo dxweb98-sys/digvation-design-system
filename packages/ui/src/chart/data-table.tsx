@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../cn";
+import { DeltaIcon } from "../internal/delta-icon";
+import { useDLocalization } from "../localization";
 
 export type ChartDataTone = "positive" | "negative" | "muted";
 export type ChartDataCell = ReactNode | { text: ReactNode; tone?: ChartDataTone };
@@ -23,9 +25,15 @@ export interface ChartDataTableProps {
 }
 
 const TONE: Record<ChartDataTone, string> = {
-  positive: "text-(--color-success)",
-  negative: "text-(--color-danger)",
+  positive: "",
+  negative: "",
   muted: "text-(--color-text-muted)",
+};
+
+/** Up and down changes render as a soft pill with an arrow, like the delta of `DStatCard`. */
+const PILL = {
+  positive: "bg-(--color-success-soft) text-(--color-success-soft-text)",
+  negative: "bg-(--color-danger-soft) text-(--color-danger-soft-text)",
 };
 
 function isTonal(cell: ChartDataCell): cell is { text: ReactNode; tone?: ChartDataTone } {
@@ -34,6 +42,7 @@ function isTonal(cell: ChartDataCell): cell is { text: ReactNode; tone?: ChartDa
 
 /** Per-period data under a chart: muted header, rows with a hairline, optional green/red/muted cell tones. Put it inside `DChartFrame`. */
 export function DChartDataTable({ columns, rows, className, "aria-label": ariaLabel }: ChartDataTableProps) {
+  const { t } = useDLocalization();
   return (
     <div className={cn("overflow-x-auto", className)}>
       <table data-ds-component="chart-data-table" aria-label={ariaLabel} className="w-full border-collapse text-left">
@@ -53,8 +62,18 @@ export function DChartDataTable({ columns, rows, className, "aria-label": ariaLa
                 const cell = row.cells[c.id];
                 const tone = isTonal(cell) ? cell.tone : undefined;
                 return (
-                  <td key={c.id} className={cn("px-2.5 py-2.5 text-[13px] tabular-nums", tone ? TONE[tone] : "text-(--color-text)", c.align === "right" && "text-right")}>
-                    {isTonal(cell) ? cell.text : cell}
+                  <td key={c.id} className={cn("whitespace-nowrap px-2.5 py-2 text-[13px] tabular-nums", tone ? TONE[tone] : "text-(--color-text)", c.align === "right" && "text-right")}>
+                    {isTonal(cell) && (tone === "positive" || tone === "negative") ? (
+                      <span data-ds-part="delta" className={cn("inline-flex items-center gap-1 rounded-full px-2 py-[3px] text-xs font-medium", PILL[tone])}>
+                        <DeltaIcon direction={tone === "positive" ? "up" : "down"} />
+                        <span className="sr-only">{t(tone === "positive" ? "statCard.up" : "statCard.down")} </span>
+                        {cell.text}
+                      </span>
+                    ) : isTonal(cell) ? (
+                      cell.text
+                    ) : (
+                      cell
+                    )}
                   </td>
                 );
               })}

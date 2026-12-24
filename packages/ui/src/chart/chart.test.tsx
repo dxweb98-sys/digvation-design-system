@@ -213,13 +213,13 @@ describe("DLineChart comparison", () => {
     const legend = container.querySelector("[data-ds-component='line-chart-legend']") as HTMLElement;
     expect(legend.textContent).toContain("Periode ini");
     expect(legend.textContent).toContain("Bandingkan dengan");
-    expect(screen.getByRole("button", { name: /Periode lalu/ }).getAttribute("aria-haspopup")).toBe("listbox");
+    expect(screen.getByRole("button", { name: /Periode sebelumnya/ }).getAttribute("aria-haspopup")).toBe("listbox");
   });
   it("offers only the given compare options and marks the active one", () => {
     render(<DLineChart aria-label="Tren" series={series} compare="previous_period" onCompareChange={() => undefined} compareOptions={["none", "previous_period"]} />);
-    fireEvent.click(screen.getByRole("button", { name: /Periode lalu/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Periode sebelumnya/ }));
     const options = screen.getAllByRole("option");
-    expect(options.map((o) => o.textContent)).toEqual(["Tidak ada", "Periode lalu"]);
+    expect(options.map((o) => o.textContent)).toEqual(["Tidak ada", "Periode sebelumnya"]);
     expect(options[1].getAttribute("aria-selected")).toBe("true");
     expect(options[1].querySelector("svg")).not.toBeNull();
     expect(screen.queryByRole("option", { name: "Tahun lalu" })).toBeNull();
@@ -227,7 +227,7 @@ describe("DLineChart comparison", () => {
   it("is keyboard operable: arrows open and move, Enter selects, Escape closes and returns focus", () => {
     const onChange = vi.fn();
     render(<DLineChart aria-label="Tren" series={series} compare="previous_period" onCompareChange={onChange} />);
-    const chip = screen.getByRole("button", { name: /Periode lalu/ });
+    const chip = screen.getByRole("button", { name: /Periode sebelumnya/ });
     chip.focus();
     fireEvent.keyDown(chip, { key: "ArrowDown" });
     const list = screen.getByRole("listbox");
@@ -245,7 +245,7 @@ describe("DLineChart comparison", () => {
   });
   it("opens above the chip", () => {
     render(<DLineChart aria-label="Tren" series={series} onCompareChange={() => undefined} />);
-    fireEvent.click(screen.getByRole("button", { name: /Periode lalu/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Periode sebelumnya/ }));
     expect(screen.getByRole("listbox").className).toContain("bottom-full");
   });
 });
@@ -305,12 +305,11 @@ describe("Chart card skeletons", () => {
     expect(card.innerHTML).not.toMatch(/#[0-9a-f]{3,6}\b/i);
     expect(card.className).toContain("p-5");
   });
-  it("trend skeleton mirrors the card: stat blocks, toolbar with 3 granularity bars, wave area and footer", () => {
+  it("trend skeleton mirrors the card: 3 tab bars in the header, wave area and a legend row", () => {
     const { container } = render(<DChartFrame title="x" loading skeleton="trend" />);
-    expect(container.querySelectorAll(".h-6.w-16.rounded-md")).toHaveLength(3);
-    expect(container.querySelectorAll(".h-6.w-28")).toHaveLength(2);
+    expect(container.querySelectorAll(".h-6.w-14.rounded-lg")).toHaveLength(3);
     expect(container.querySelector("[data-ds-part='skeleton-wave']")).not.toBeNull();
-    expect(container.querySelector(".border-t .h-3.w-28")).not.toBeNull();
+    expect(container.querySelector(".h-\\[27px\\].w-\\[190px\\]")).not.toBeNull();
   });
   it("composition has a grey ring and 3 legend rows; services has a highlight, a share bar and 3 rows", () => {
     const { container, rerender } = render(<DChartFrame title="x" loading skeleton="composition" />);

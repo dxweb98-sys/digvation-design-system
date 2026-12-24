@@ -49,6 +49,8 @@ export interface LineChartProps {
   formatValue?: (n: number) => string;
   /** Full precise text for the tooltip and accessible text. Defaults to `formatValue`. */
   formatTooltipValue?: (n: number) => string;
+  /** Tooltip heading for the active point, e.g. add the weekday. Default: the point label. */
+  formatTooltipTitle?: (label: string, index: number) => string;
   formatLabel?: (label: string) => string;
   /** Replaces the default "arrow + amount + higher/lower" difference line. */
   renderDifference?: (difference: LineChartDifference) => ReactNode;
@@ -65,7 +67,7 @@ export interface LineChartProps {
   "aria-label": string;
 }
 
-const PAD = { top: 12, right: 20, bottom: 28, left: 52 };
+const PAD = { top: 10, right: 40, bottom: 36, left: 56 };
 const TOOLTIP_WIDTH = 196;
 
 export function DLineChart({
@@ -81,6 +83,7 @@ export function DLineChart({
   tooltip = "attached",
   formatValue = (n) => String(n),
   formatTooltipValue,
+  formatTooltipTitle,
   formatLabel = (l) => l,
   renderDifference,
   yTicks = 4,
@@ -131,7 +134,7 @@ export function DLineChart({
     const top = ticks[ticks.length - 1] || 1;
     // Left gutter grows with the widest tick label ("Rp 500 rb") so labels are never clipped.
     const widest = Math.max(...ticks.map((tick) => formatValue(tick).length));
-    const left = Math.max(PAD.left, Math.round(widest * 6.8) + 18);
+    const left = Math.max(PAD.left, Math.round(widest * 6.8) + 14);
     const innerW = Math.max(1, width - left - PAD.right);
     const innerH = Math.max(1, height - PAD.top - PAD.bottom);
     const x = (i: number) => left + (count <= 1 ? innerW / 2 : (i / (count - 1)) * innerW);
@@ -243,15 +246,15 @@ export function DLineChart({
         </defs>
         {geometry.ticks.map((tick) => (
           <g key={tick}>
-            <line x1={geometry.left} x2={width - PAD.right} y1={geometry.y(tick)} y2={geometry.y(tick)} stroke="var(--color-border)" strokeOpacity={tick === 0 ? 1 : 0.6} />
-            <text x={geometry.left - 10} y={geometry.y(tick) + 4} textAnchor="end" fontSize={12} fill="var(--color-text-muted)">
+            <line x1={geometry.left} x2={width - PAD.right} y1={geometry.y(tick)} y2={geometry.y(tick)} stroke="var(--color-border)" strokeOpacity={tick === 0 ? 1 : 0.5} />
+            <text x={geometry.left - 12} y={geometry.y(tick) + 4} textAnchor="end" fontSize={12} fill="var(--color-text-muted)">
               {formatValue(tick)}
             </text>
           </g>
         ))}
         {primary.points.map((p, i) =>
           i % xLabelEvery === 0 || i === activeIndex ? (
-            <text key={i} x={geometry.x(i)} y={height - 8} textAnchor="middle" fontSize={12} fill={i === activeIndex ? "var(--color-text)" : "var(--color-text-muted)"}>
+            <text key={i} x={geometry.x(i)} y={geometry.baseline + 23} textAnchor="middle" fontSize={12} fill={i === activeIndex ? "var(--color-text)" : "var(--color-text-muted)"}>
               {formatLabel(p.label)}
             </text>
           ) : null,
@@ -264,7 +267,7 @@ export function DLineChart({
             pathLength={l.dashed ? undefined : 1}
             fill="none"
             stroke={l.si === 0 ? l.color : "color-mix(in srgb, var(--color-text-muted) 55%, var(--color-surface))"}
-            strokeWidth={l.si === 0 ? 2.5 : 2}
+            strokeWidth={l.si === 0 ? 3 : 2}
             strokeDasharray={l.dashed ? "5 5" : undefined}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -277,7 +280,7 @@ export function DLineChart({
             const isActive = i === activeIndex;
             const show = isActive || showPoints === "all" || (showPoints === "peak" && l.si === 0 && i === peakIndex);
             if (!show) return null;
-            return <circle key={`${l.s.id}-${i}`} cx={p.x} cy={p.y} r={isActive ? 7 : 4} fill={l.color} stroke="var(--color-surface)" strokeWidth={isActive ? 3 : 2} />;
+            return <circle key={`${l.s.id}-${i}`} cx={p.x} cy={p.y} r={isActive ? 7 : 4} fill={l.color} stroke="var(--color-surface)" strokeWidth={isActive ? 3 : 2} style={isActive ? { filter: "drop-shadow(0 0 6px color-mix(in srgb, var(--color-brand) 35%, transparent))" } : undefined} />;
           }),
         )}
         <rect x={geometry.left} y={PAD.top} width={geometry.innerW} height={geometry.baseline - PAD.top} fill="transparent" />
@@ -286,7 +289,7 @@ export function DLineChart({
         <DChartTooltip
           className="pointer-events-none absolute z-10"
           style={{ left: tooltipLeft, top: Math.max(0, geometry.y(primary.points[activeIndex].value) - 56) }}
-          title={primary.points[activeIndex].label}
+          title={formatTooltipTitle ? formatTooltipTitle(primary.points[activeIndex].label, activeIndex) : primary.points[activeIndex].label}
           rows={tooltipRows(activeIndex)}
           difference={difference(activeIndex)}
         />

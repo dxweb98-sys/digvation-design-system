@@ -5,6 +5,8 @@ export { DBarList, type BarListProps, type BarListItem, type BarListDelta } from
 export {
   DChartFrame,
   DChartKey,
+  ChartCompareMenu as DChartCompare,
+  CHART_COMPARE_OPTIONS,
   type ChartCardSkeletonKind,
   type ChartCompare,
   type ChartGranularity,

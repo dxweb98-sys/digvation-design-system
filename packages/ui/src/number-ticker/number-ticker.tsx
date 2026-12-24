@@ -9,10 +9,11 @@ export interface NumberTickerProps {
   className?: string;
 }
 
-export function useAnimatedNumber(value: number, duration = 600, animateOnMount = true) {
+export function useAnimatedNumber(value: number, duration = 600, animateOnMount = true, ready = true) {
   const [shown, setShown] = useState(animateOnMount ? 0 : value);
   const from = useRef(shown);
   useEffect(() => {
+    if (!ready) return;
     const instant = !Number.isFinite(value) || typeof requestAnimationFrame !== "function" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (instant) {
       from.current = value;
@@ -28,14 +29,24 @@ export function useAnimatedNumber(value: number, duration = 600, animateOnMount 
       if (p < 1) id = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(id);
-  }, [value, duration]);
+  }, [value, duration, ready]);
   return shown;
 }
 
 export function DNumberTicker({ value, format = String, duration, animateOnMount = true, className }: NumberTickerProps) {
-  const shown = useAnimatedNumber(value, duration, animateOnMount);
+  const ref = useRef<HTMLSpanElement>(null);
+  // Start counting when the number scrolls into view, so below-the-fold tickers are not finished before anyone sees them.
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    const el = ref.current;
+    if (seen || !el) return;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setSeen(true));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+  const shown = useAnimatedNumber(value, duration, animateOnMount, seen);
   return (
-    <span data-ds-component="number-ticker" className={cn("tabular-nums", className)}>
+    <span ref={ref} data-ds-component="number-ticker" className={cn("tabular-nums", className)}>
       <span className="sr-only">{format(value)}</span>
       <span aria-hidden="true">{format(Number.isInteger(value) ? Math.round(shown) : shown)}</span>
     </span>

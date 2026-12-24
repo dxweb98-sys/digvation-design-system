@@ -26,6 +26,7 @@ export {
   type FilterButtonProps,
   type FilterChipProps,
 } from './filter-bar';
+export { DCardLink, DListRow, DCardList, DFindingList, DAskBox, DAnswerPanel, type CardLinkProps, type ListRowProps, type CardListProps, type FindingItem, type AskBoxProps, type AnswerPanelProps } from './dashboard-card';
 export { DDateRangeFilter, type DateRangeFilterProps } from './date-range-filter';
 export { DDropdown, DropdownContext, useDropdown, useDropdownClose, type DropdownProps, type DropdownContextValue, type FloatingPlacement, type FloatingScrollBehavior } from './dropdown';
 export { DEmptyState } from './empty-state';

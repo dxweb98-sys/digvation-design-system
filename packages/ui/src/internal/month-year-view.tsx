@@ -45,7 +45,7 @@ export function MonthYearHeader({
       aria-expanded={expanded}
       onClick={onToggle}
       className={cn(
-        "cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 text-inherit shadow-none transition-colors hover:text-(--color-brand) hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)",
+        "cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 text-inherit shadow-none transition-colors hover:text-(--color-brand) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-brand)",
         className,
       )}
     >
@@ -145,7 +145,7 @@ export function MonthYearView({
       role="group"
       aria-label={t("datePicker.selectMonthYear")}
       onKeyDown={onKeyDown}
-      className={cn("flex min-h-64 flex-col gap-3", className)}
+      className={cn("flex flex-col gap-2", className)}
     >
       <div className="flex items-center justify-between">
         <button

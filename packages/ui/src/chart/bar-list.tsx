@@ -59,7 +59,7 @@ export function DBarList({
   items,
   sort = "desc",
   limit,
-  maxHeight = 208,
+  maxHeight = 155,
   valueFormat = (n) => String(n),
   highlightLabel,
   animate = false,
@@ -108,7 +108,7 @@ export function DBarList({
     <div data-ds-component="bar-list" data-animate={animate ? "true" : undefined} role="group" aria-label={ariaLabel} className={cn("flex flex-col gap-4", className)}>
       <div data-ds-part="highlight" className="flex items-start justify-between gap-3 rounded-xl bg-(--color-brand)/8 p-4">
         <div className="min-w-0">
-          <p className="m-0 text-xs font-medium text-(--color-info-soft-text)">{highlightLabel ?? t("chart.topLabel")}</p>
+          <p className="m-0 text-xs font-medium text-(--color-brand)">{highlightLabel ?? t("chart.topLabel")}</p>
           <p className="m-0 mt-1 truncate text-lg font-semibold leading-snug text-(--color-text)">{first.label}</p>
           <p className="m-0 mt-1 text-xs text-(--color-text-muted)">
             {first.secondaryLabel ? `${first.secondaryLabel} · ` : ""}
