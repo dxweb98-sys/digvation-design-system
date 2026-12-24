@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- `useDInfiniteScroll`: load-more-on-scroll hook on the native IntersectionObserver (`enabled`, `onLoadMore`, `root`, `rootMargin`, `threshold`), with a duplicate-trigger guard and no-op fallback where the observer is missing (DIG-58).
+
 ## 2.2.0 - 2026-12-24
 
 ### Added

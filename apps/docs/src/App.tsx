@@ -34,6 +34,7 @@ import {
   DConnectionError,
   DCurrencyInput,
   DPhoneInput,
+  useDInfiniteScroll,
   PHONE_COUNTRIES,
   DDataTable,
   DDatePicker,
@@ -151,6 +152,7 @@ const navItems: NavItem[] = [
   { id: "chart-bar-list", label: "DBarList", group: "Display" },
   { id: "dashboard-cards", label: "Kartu dasbor", group: "Display" },
   { id: "progress-loading", label: "DProgress / Loading", group: "Feedback" },
+  { id: "infinite-scroll", label: "useDInfiniteScroll", group: "Display" },
   { id: "skeleton", label: "DSkeleton", group: "Feedback" },
   { id: "card", label: "DCard", group: "Display" },
   { id: "avatar", label: "DAvatar", group: "Display" },
@@ -787,6 +789,41 @@ function PeriodFilterDemo() {
             {period !== "30d" || compare ? <DFilterChip label="Periode" value={periods.find((p) => p.value === period)?.label} /> : null}
       {compare ? <DFilterChip label="Bandingkan" value={compare} onRemove={() => setCompare(null)} /> : null}
       {period !== "30d" || compare ? <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-xs font-medium text-(--color-brand)" onClick={() => { setPeriod("30d"); setCompare(null); }}>Atur ulang</button> : null}
+    </div>
+  );
+}
+
+function InfiniteScrollDemo() {
+  const [count, setCount] = useState(12);
+  const [loading, setLoading] = useState(false);
+  const [auto, setAuto] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const done = count >= 48;
+  const loadMore = () => {
+    setLoading(true);
+    window.setTimeout(() => {
+      setCount((c) => Math.min(48, c + 12));
+      setLoading(false);
+    }, 600);
+  };
+  const { sentinelRef } = useDInfiniteScroll({ enabled: auto && !loading && !done, onLoadMore: loadMore, root: rootRef, rootMargin: "80px 0px" });
+  return (
+    <div className="stack">
+      <div className="row-wrap">
+        <DToggle checked={auto} onChange={setAuto} label="Muat otomatis saat mendekati akhir" />
+        <span className="text-xs text-(--color-text-muted)">{count} dari 48 baris</span>
+      </div>
+      <div ref={rootRef} tabIndex={0} aria-label="Daftar dengan muat lanjutan" className="max-h-64 max-w-sm overflow-y-auto rounded-xl border border-(--color-border)">
+        <ul className="m-0 list-none p-0">
+          {Array.from({ length: count }, (_, i) => (
+            <li key={i} className="border-b border-(--color-border) px-4 py-3 text-sm last:border-b-0">Baris {i + 1}</li>
+          ))}
+        </ul>
+        <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+        <div className="flex justify-center p-3" role="status" aria-live="polite">
+          {done ? <span className="text-xs text-(--color-text-muted)">Semua baris sudah ditampilkan</span> : loading ? <span className="text-xs text-(--color-text-muted)">Memuat…</span> : auto ? null : <DButton size="sm" variant="outline" onClick={loadMore}>Muat lebih banyak</DButton>}
+        </div>
+      </div>
     </div>
   );
 }
@@ -1450,6 +1487,13 @@ function DisplayExamples() {
           </div>
         }
         code={`<DBadge variant="success" tone="soft" dot>Aktif</DBadge>\n<DBadge variant="success" dot>Active</DBadge>\n<DAlert variant="success" title="Saved">Updated.</DAlert>`}
+      />
+      <DocSection
+        id="infinite-scroll"
+        title="useDInfiniteScroll"
+        description="Hook untuk muat lanjutan saat sentinel mendekati akhir daftar (IntersectionObserver bawaan browser). Data dan paginasi tetap milik consumer."
+        preview={<InfiniteScrollDemo />}
+        code={`const { sentinelRef } = useDInfiniteScroll({\n  enabled: hasNextPage && !isFetchingNextPage,\n  onLoadMore: fetchNextPage,\n  root: scrollRef, // opsional, default viewport\n  rootMargin: "200px 0px",\n});\n\n{items.map(...)}\n<div ref={sentinelRef} aria-hidden="true" />\n// Sediakan juga tombol "Muat lebih banyak" sebagai cadangan manual.`}
       />
       <DocSection
         id="progress-loading"
