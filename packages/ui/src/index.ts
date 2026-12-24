@@ -70,7 +70,7 @@ export {
   type ValidationValue,
 } from './form-validation';
 export { DInfoNote, type InfoNoteProps, type InfoNoteVariant } from './info-note';
-export { DInput, DDecimalInput, DCurrencyInput, normalizeDecimalInput, formatCurrencyInputValue, parseCurrencyInputValue, type InputProps, type InputType, type InputFormat, type DecimalInputProps, type CurrencyInputProps, type DecimalNormalizationOptions, type CurrencyFormatOptions, type InputSize } from './input';
+export { DInput, DDecimalInput, DCurrencyInput, DPhoneInput, PHONE_COUNTRIES, normalizePhoneNumber, normalizeDecimalInput, formatCurrencyInputValue, parseCurrencyInputValue, type InputProps, type InputType, type InputFormat, type DecimalInputProps, type CurrencyInputProps, type PhoneInputProps, type PhoneCountry, type PhoneNormalizationOptions, type DecimalNormalizationOptions, type CurrencyFormatOptions, type InputSize } from './input';
 export {
   DLocalizationProvider,
   createDTranslator,

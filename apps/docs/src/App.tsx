@@ -33,6 +33,8 @@ import {
   DConfirmDialog,
   DConnectionError,
   DCurrencyInput,
+  DPhoneInput,
+  PHONE_COUNTRIES,
   DDataTable,
   DDatePicker,
   DFilterBar,
@@ -119,6 +121,7 @@ const navItems: NavItem[] = [
   { id: "localization", label: "Localization", group: "Guide" },
   { id: "button", label: "DButton", group: "Actions" },
   { id: "input", label: "DInput", group: "Forms" },
+  { id: "phone-input", label: "DPhoneInput", group: "Forms" },
   { id: "textarea", label: "DTextarea", group: "Forms" },
   { id: "select", label: "DSelect", group: "Forms" },
   { id: "autocomplete", label: "DAutocomplete", group: "Forms" },
@@ -788,6 +791,21 @@ function PeriodFilterDemo() {
   );
 }
 
+function PhoneDemo() {
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("+62");
+  return (
+    <div className="grid max-w-sm gap-4">
+      <DPhoneInput label="Nomor telepon" value={phone} onValueChange={setPhone} countryCode={code} onCountryCodeChange={setCode} hint="Ketik atau tempel 0811..., +62811... atau 62 811-..." />
+      <DPhoneInput label="Hanya Indonesia" value={phone} onValueChange={setPhone} countries={PHONE_COUNTRIES.slice(0, 1)} />
+      <DPhoneInput size="sm" label="Ukuran kecil" value={phone} onValueChange={setPhone} />
+      <DPhoneInput label="Dengan error" value="" onValueChange={() => {}} error="Nomor wajib diisi" />
+      <DPhoneInput label="Nonaktif" value="81122334455" onValueChange={() => {}} disabled />
+      <p className="m-0 text-xs text-(--color-text-muted)">Nilai consumer: <code>{code} + {phone || "(kosong)"}</code></p>
+    </div>
+  );
+}
+
 function TickerDemo() {
   const [value, setValue] = useState(3402150);
   return (
@@ -1025,6 +1043,14 @@ function StatChartExamples() {
           </StateDemo>
         }
         code={`<DDonutChart aria-label="Komposisi pembayaran" segments={segments} total={{ label: "Total", value: formatCompactCurrency(total, { currency, locale }) }} />`}
+      />
+      <DocSection
+        id="phone-input"
+        title="DPhoneInput"
+        apiName="PhoneInputProps"
+        description="Nomor telepon: kode negara (pilihan kecil, bisa diganti lewat countries) dan nomor nasional digits-only. Nilai consumer hanya nomor nasional, misalnya 81122334455; angka 0 di depan tidak diizinkan dan kode negara yang ditempel dibuang."
+        preview={<PhoneDemo />}
+        code={`<DPhoneInput\n  label="Nomor telepon"\n  value={phone}\n  onValueChange={setPhone}\n  countryCode={code}\n  onCountryCodeChange={setCode}\n/>`}
       />
       <DocSection
         id="number-ticker"
