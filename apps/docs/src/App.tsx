@@ -33,6 +33,7 @@ import {
   DConfirmDialog,
   DConnectionError,
   DCurrencyInput,
+  DNumberStepper,
   DPhoneInput,
   useDInfiniteScroll,
   PHONE_COUNTRIES,
@@ -154,6 +155,7 @@ const navItems: NavItem[] = [
   { id: "dashboard-cards", label: "Kartu dasbor", group: "Display" },
   { id: "progress-loading", label: "DProgress / Loading", group: "Feedback" },
   { id: "infinite-scroll", label: "useDInfiniteScroll", group: "Display" },
+  { id: "number-stepper", label: "DNumberStepper", group: "Forms" },
   { id: "skeleton", label: "DSkeleton", group: "Feedback" },
   { id: "card", label: "DCard", group: "Display" },
   { id: "avatar", label: "DAvatar", group: "Display" },
@@ -850,6 +852,18 @@ function SheetDemo() {
   );
 }
 
+function StepperDemo() {
+  const [qty, setQty] = useState("1");
+  const [weight, setWeight] = useState("0.5");
+  return (
+    <div className="row-wrap items-start">
+      <DNumberStepper label="Jumlah" aria-label="Jumlah" value={qty} onValueChange={setQty} integer min={1} max={10} />
+      <DNumberStepper label="Berat (kg)" aria-label="Berat" value={weight} onValueChange={setWeight} step={0.25} />
+      <DNumberStepper label="Nonaktif" aria-label="Nonaktif" value="3" onValueChange={() => {}} disabled />
+    </div>
+  );
+}
+
 function PhoneDemo() {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("+62");
@@ -1517,6 +1531,14 @@ function DisplayExamples() {
           </div>
         }
         code={`<DBadge variant="success" tone="soft" dot>Aktif</DBadge>\n<DBadge variant="success" dot>Active</DBadge>\n<DAlert variant="success" title="Saved">Updated.</DAlert>`}
+      />
+      <DocSection
+        id="number-stepper"
+        title="DNumberStepper"
+        apiName="NumberStepperProps"
+        description="Input jumlah dengan tombol − dan +, dibangun di atas DDecimalInput. Nilai tetap string desimal. Mengetik, panah atas/bawah, dan tahan tombol (ulang otomatis) semuanya melangkah. Tombol nonaktif di batas min/max, area sentuh 44 px."
+        preview={<StepperDemo />}
+        code={`<DNumberStepper aria-label="Jumlah" value={qty} onValueChange={setQty} integer min={1} max={10} />`}
       />
       <DocSection
         id="infinite-scroll"
