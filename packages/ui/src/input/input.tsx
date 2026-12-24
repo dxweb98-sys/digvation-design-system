@@ -271,7 +271,7 @@ export const DInput = forwardRef<HTMLInputElement, InputProps>(function DInput(
               <div
                 role="tooltip"
                 className={cn(
-                  "invisible absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-55 -translate-x-1/2 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100",
+                  "invisible absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-55 -translate-x-1/2 opacity-0 transition-all duration-(--motion-duration-fast) group-hover:visible group-hover:opacity-100",
                   showTooltip && "visible opacity-100",
                 )}
               >
@@ -328,7 +328,7 @@ export const DInput = forwardRef<HTMLInputElement, InputProps>(function DInput(
           aria-invalid={Boolean(error) || undefined}
           aria-busy={loading || undefined}
           className={cn(
-            "w-full min-w-0 rounded-(--radius-control) border bg-(--color-surface) text-(--color-text) transition-colors duration-150 placeholder:text-(--color-text-muted)/60 focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50 read-only:bg-(--color-surface-muted)",
+            "w-full min-w-0 rounded-(--radius-control) border bg-(--color-surface) text-(--color-text) transition-colors duration-(--motion-duration-fast) placeholder:text-(--color-text-muted)/60 focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50 read-only:bg-(--color-surface-muted)",
             s.input,
             error
               ? "border-(--color-danger) focus:border-(--color-danger) focus:ring-(--color-danger)/20"

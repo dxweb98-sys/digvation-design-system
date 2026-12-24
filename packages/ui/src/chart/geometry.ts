@@ -165,3 +165,13 @@ export function donutArcs(
     };
   });
 }
+
+export function gaugeRatio(value: number, max: number): number | null {
+  if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) return null;
+  return Math.min(1, Math.max(0, value / max));
+}
+
+export function gaugePath(size: number, thickness: number): string {
+  const r = (size - thickness) / 2;
+  return `M ${thickness / 2} ${size / 2} A ${r} ${r} 0 0 1 ${size - thickness / 2} ${size / 2}`;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { donutArcs, monotonePath, niceTicks, roundPercents } from "./geometry";
+import { donutArcs, gaugePath, gaugeRatio, monotonePath, niceTicks, roundPercents } from "./geometry";
 
 describe("roundPercents", () => {
   it("always sums to 100 (largest remainder)", () => {
@@ -70,5 +70,28 @@ describe("donutArcs", () => {
     const [full] = donutArcs([5], opts);
     expect(full?.endAngle).toBe(360);
     expect(donutArcs([0, 0], opts)).toEqual([null, null]);
+  });
+});
+
+describe("gaugeRatio", () => {
+  it("is value / max clamped to 0..1", () => {
+    expect(gaugeRatio(96, 128)).toBe(0.75);
+    expect(gaugeRatio(0, 100)).toBe(0);
+    expect(gaugeRatio(100, 100)).toBe(1);
+    expect(gaugeRatio(150, 100)).toBe(1);
+    expect(gaugeRatio(-5, 100)).toBe(0);
+  });
+  it("returns null when the gauge cannot be drawn", () => {
+    expect(gaugeRatio(10, 0)).toBeNull();
+    expect(gaugeRatio(10, -1)).toBeNull();
+    expect(gaugeRatio(Number.NaN, 100)).toBeNull();
+    expect(gaugeRatio(Number.POSITIVE_INFINITY, 100)).toBeNull();
+    expect(gaugeRatio(10, Number.NaN)).toBeNull();
+  });
+});
+
+describe("gaugePath", () => {
+  it("is a 180 degree arc whose stroke stays inside the outer diameter", () => {
+    expect(gaugePath(220, 22)).toBe("M 11 110 A 99 99 0 0 1 209 110");
   });
 });

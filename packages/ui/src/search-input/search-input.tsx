@@ -124,14 +124,14 @@ export function DSearchInput({
 
       <div
         className={cn(
-          "relative hidden items-center transition-[width] duration-200 ease-out sm:flex",
+          "relative hidden items-center transition-[width] duration-(--motion-duration-base) ease-(--motion-ease-out) sm:flex",
           align === "right" ? "justify-end" : "justify-start",
         )}
         style={{ width: active ? expandedWidth : "44px" }}
       >
         <div
           className={cn(
-            "relative h-9 w-full overflow-hidden rounded-xl border border-(--color-border) bg-(--color-background) shadow-sm transition-all duration-200 ease-out focus-within:border-(--color-brand) focus-within:ring-2 focus-within:ring-(--color-brand)/20",
+            "relative h-9 w-full overflow-hidden rounded-xl border border-(--color-border) bg-(--color-background) shadow-sm transition-all duration-(--motion-duration-base) ease-(--motion-ease-out) focus-within:border-(--color-brand) focus-within:ring-2 focus-within:ring-(--color-brand)/20",
             active
               ? "cursor-text"
               : "cursor-pointer hover:bg-(--color-surface-muted)",
@@ -140,7 +140,7 @@ export function DSearchInput({
         >
           <span
             className={cn(
-              "pointer-events-none absolute top-1/2 -translate-y-1/2 text-(--color-text-muted) transition-all duration-200 ease-out",
+              "pointer-events-none absolute top-1/2 -translate-y-1/2 text-(--color-text-muted) transition-all duration-(--motion-duration-base) ease-(--motion-ease-out)",
               active ? "left-3" : "left-1/2 -translate-x-1/2",
             )}
           >
@@ -159,7 +159,7 @@ export function DSearchInput({
             }}
             placeholder={resolvedPlaceholder}
             className={cn(
-              "h-full w-full appearance-none border-0 bg-transparent pl-9 pr-9 text-sm text-(--color-text) outline-none placeholder:text-(--color-text-muted)/70 transition-opacity duration-150 ease-out",
+              "h-full w-full appearance-none border-0 bg-transparent pl-9 pr-9 text-sm text-(--color-text) outline-none placeholder:text-(--color-text-muted)/70 transition-opacity duration-(--motion-duration-fast) ease-(--motion-ease-out)",
               active ? "opacity-100" : "pointer-events-none opacity-0",
             )}
           />

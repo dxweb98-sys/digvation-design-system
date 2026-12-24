@@ -63,7 +63,7 @@ export function DTooltip({ content, children, placement = 'top', className, dela
         id={id}
         role="tooltip"
         className={cn(
-          'pointer-events-none absolute z-[100] w-max max-w-64 rounded-lg bg-[var(--color-tooltip)] px-2.5 py-1.5 text-xs leading-relaxed text-white shadow-lg transition-all duration-150',
+          'pointer-events-none absolute z-[100] w-max max-w-64 rounded-lg bg-[var(--color-tooltip)] px-2.5 py-1.5 text-xs leading-relaxed text-white shadow-lg transition-all duration-(--motion-duration-fast)',
           placementClass[placement],
           open ? 'visible opacity-100' : 'invisible opacity-0',
           className,

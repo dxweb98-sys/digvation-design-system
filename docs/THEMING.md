@@ -170,3 +170,25 @@ The design-system fallback tokens live in a low-priority theme layer, so normal 
 - radius and shadow values are optional; omit them to keep the package defaults.
 
 Do not hard-code project identities inside component source files. Add or map a semantic token instead.
+
+## Motion tokens
+
+Built-in animations and transitions read their timing from CSS variables on `:root`:
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--motion-duration-fast` | 150ms | hover, colour and small fade transitions, dropdown/notification enter |
+| `--motion-duration-short` | 180ms | toast enter, modal and backdrop exit |
+| `--motion-duration-base` | 200ms | toggle, accordion, search expand, progress width |
+| `--motion-duration-medium` | 220ms | sheet exit |
+| `--motion-duration-enter` | 240ms | modal and backdrop enter |
+| `--motion-duration-slow` | 300ms | filter panel collapse, chart fade |
+| `--motion-duration-sheet` | 320ms | mobile sheet enter, stat card entrance |
+| `--motion-duration-slower` | 500ms | splash fade, bar grow |
+| `--motion-duration-long` | 700ms | chart line draw |
+| `--motion-duration-shimmer` | 1400ms | skeleton shimmer loop |
+| `--motion-stagger-step` | 60ms | delay between `DStatCardGroup` cards |
+| `--motion-ease-out` / `-in` / `-in-out` | `ease-*` | general easing |
+| `--motion-ease-enter` / `-exit` | `cubic-bezier(0.22, 1, 0.36, 1)` / `cubic-bezier(0.4, 0, 1, 1)` | overlays and sheets |
+
+Override them with plain CSS, for example `:root { --motion-duration-base: 160ms; }`. They are not part of `ThemeTokens` on purpose: under `prefers-reduced-motion: reduce` the package sets every duration to `1ms` (and the stagger to `0ms`), and values written inline by the theme provider would beat that rule. If you override a duration, also set it inside your own `@media (prefers-reduced-motion: reduce)` block.

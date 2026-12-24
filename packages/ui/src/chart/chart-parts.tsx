@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../cn";
+import { useFadeAfterLoading } from "../internal/use-fade-after-loading";
 import { useDLocalization } from "../localization";
 import { CheckIcon, ChevronDownIcon } from "../internal/icons";
 import { DTabs, DTabsList, DTabsTrigger } from "../tabs";
@@ -110,7 +111,7 @@ export function ChartScrollArea({ maxHeight, rowCount, className, children, "ari
             aria-hidden="true"
             data-testid="scroll-fade"
             className={cn(
-              "pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-(--color-surface) to-transparent transition-opacity duration-150 motion-reduce:transition-none",
+              "pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-(--color-surface) to-transparent transition-opacity duration-(--motion-duration-fast) motion-reduce:transition-none",
               state.atEnd ? "opacity-0" : "opacity-100",
             )}
           />
@@ -165,7 +166,7 @@ export function DChartLegend({ items, activeId, onActiveChange, maxHeight = 112,
               onFocus={() => onActiveChange?.(item.id)}
               onBlur={() => onActiveChange?.(undefined)}
               className={cn(
-                "flex items-center gap-2.5 rounded-md text-[13px] text-(--color-text) outline-none transition-opacity duration-150 focus-visible:ring-2 focus-visible:ring-(--color-focus)/40 motion-reduce:transition-none",
+                "flex items-center gap-2.5 rounded-md text-[13px] text-(--color-text) outline-none transition-opacity duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-(--color-focus)/40 motion-reduce:transition-none",
                 dim && "opacity-45",
               )}
             >
@@ -185,7 +186,7 @@ export function DChartLegend({ items, activeId, onActiveChange, maxHeight = 112,
 /* DChartFrame                                                         */
 /* ------------------------------------------------------------------ */
 
-export type ChartCardSkeletonKind = "trend" | "composition" | "services";
+export type ChartCardSkeletonKind = "trend" | "composition" | "services" | "gauge";
 
 const SKEL = "bg-(--color-surface-muted)";
 /** Slightly stronger grey for rings, dots and the share bar (board: #E7EAF0). */
@@ -264,6 +265,21 @@ export function ChartCardSkeleton({ kind, className, ...props }: { kind: ChartCa
             </div>
           </>
         ) : null}
+        {kind === "gauge" ? (
+          <>
+            <div className="flex h-[140px] items-center justify-center">
+              <div data-ds-part="skeleton-arc" className={cn("h-[110px] w-[220px] rounded-t-full", SKEL_SOFT)} />
+            </div>
+            <div className="grid grid-cols-3 gap-4 border-t border-(--color-border) pt-4">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex flex-col gap-2">
+                  <SkelBar className="h-3 w-12 rounded-md" />
+                  <SkelBar strong className="h-5 w-10 rounded-md" />
+                </div>
+              ))}
+            </div>
+          </>
+        ) : null}
         {kind === "services" ? (
           <>
             <div className={cn("h-[88px] w-full rounded-xl", SKEL_SOFT)} />
@@ -309,6 +325,7 @@ export interface ChartFrameProps extends Omit<HTMLAttributes<HTMLElement>, "titl
 /** Card chrome shared by every chart: title, period, optional action and loading/empty/error slots. */
 export function DChartFrame({ title, period, action, granularity, onGranularityChange, granularityOptions = GRANULARITIES, loading, skeleton, empty, error, children, className, ...props }: ChartFrameProps) {
   const { t } = useDLocalization();
+  const fade = useFadeAfterLoading(loading);
   let body: ReactNode = children;
   if (loading) {
     body = (
@@ -332,7 +349,7 @@ export function DChartFrame({ title, period, action, granularity, onGranularityC
   return (
     <section
       data-ds-component="chart-frame"
-      className={cn("flex min-w-0 flex-col gap-4 rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) p-5", className)}
+      className={cn("flex min-w-0 flex-col gap-4 rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) p-5", fade, className)}
       {...props}
     >
       <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">

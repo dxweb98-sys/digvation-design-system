@@ -98,7 +98,7 @@ function WheelColumn({
               tabIndex={active ? 0 : -1}
               onClick={() => onSelect(option)}
               className={cn(
-                "cursor-pointer flex h-11 w-full snap-center appearance-none items-center justify-center border-0 bg-transparent px-2 tabular-nums shadow-none outline-none transition-[color,opacity,font-size] duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--color-focus)/25",
+                "cursor-pointer flex h-11 w-full snap-center appearance-none items-center justify-center border-0 bg-transparent px-2 tabular-nums shadow-none outline-none transition-[color,opacity,font-size] duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--color-focus)/25",
                 active
                   ? "text-xl font-semibold text-(--color-text) opacity-100"
                   : distance === 1
