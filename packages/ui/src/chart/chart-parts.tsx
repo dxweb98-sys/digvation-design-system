@@ -188,9 +188,13 @@ export function DChartLegend({ items, activeId, onActiveChange, maxHeight = 112,
 export type ChartCardSkeletonKind = "trend" | "composition" | "services";
 
 const SKEL = "bg-(--color-surface-muted)";
+/** Slightly stronger grey for rings, dots and the share bar (board: #E7EAF0). */
+const SKEL_STRONG = "bg-[color-mix(in_srgb,var(--color-surface-muted)_60%,var(--color-border))]";
+/** Lighter grey for large filled blocks (board: #F5F6F8 / #F7F8FA). */
+const SKEL_SOFT = "bg-[color-mix(in_srgb,var(--color-surface-muted)_55%,var(--color-surface))]";
 
-function SkelBar({ className }: { className: string }) {
-  return <div className={cn(SKEL, className)} />;
+function SkelBar({ className, strong }: { className: string; strong?: boolean }) {
+  return <div className={cn(strong ? SKEL_STRONG : SKEL, className)} />;
 }
 
 /**
@@ -199,70 +203,79 @@ function SkelBar({ className }: { className: string }) {
  */
 export function ChartCardSkeleton({ kind, className, ...props }: { kind: ChartCardSkeletonKind } & HTMLAttributes<HTMLElement>) {
   const { t } = useDLocalization();
+  const titleWidth = kind === "services" ? "w-[140px]" : "w-[160px]";
+  const periodWidth = kind === "composition" ? "w-[120px]" : "w-[220px]";
   return (
     <section
       data-ds-component="chart-frame"
       data-skeleton={kind}
       aria-busy="true"
-      className={cn("ds-skel-card flex min-w-0 flex-col gap-4 rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) p-5", className)}
+      className={cn(
+        "ds-skel-card flex min-w-0 flex-col rounded-(--radius-card) border border-(--color-border) bg-(--color-surface) p-5",
+        kind === "composition" ? "gap-5" : "gap-4",
+        className,
+      )}
       {...props}
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <div aria-hidden="true" className="flex flex-col gap-4">
+      <div aria-hidden="true" className={cn("flex flex-col", kind === "composition" ? "gap-5" : "gap-4")}>
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <div className="flex flex-col gap-2">
-            <SkelBar className="h-4 w-36 rounded-md" />
-            <SkelBar className="h-3 w-48 rounded-md" />
+            <SkelBar className={cn("h-4 rounded-md", titleWidth)} />
+            <SkelBar className={cn("h-3 rounded-md", periodWidth)} />
           </div>
           {kind === "trend" ? (
             <div className="flex gap-2">
               {[0, 1, 2].map((i) => (
-                <SkelBar key={i} className="h-6 w-16 rounded-lg" />
+                <SkelBar key={i} className="h-6 w-14 rounded-lg" />
               ))}
             </div>
           ) : null}
         </div>
         {kind === "trend" ? (
           <>
-            <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="block h-[236px] w-full" data-ds-part="skeleton-wave">
-              <path d="M0 28 C10 20 18 30 28 24 S46 10 56 18 S74 30 84 14 S96 12 100 10 V40 H0Z" fill="var(--color-surface-muted)" />
-            </svg>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <div className="flex items-center gap-2">
-                <SkelBar className="size-2.5 rounded-full" />
-                <SkelBar className="h-3 w-16 rounded-md" />
-              </div>
-              <SkelBar className="h-3 w-28 rounded-md" />
-              <SkelBar className="h-7 w-32 rounded-lg" />
+            <div data-ds-part="skeleton-wave" className={cn("flex h-[236px] w-full items-end rounded-xl p-6", SKEL_SOFT)}>
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="block h-[186px] w-full">
+                <path d="M0 28 C10 20 18 30 28 24 S46 10 56 18 S74 30 84 14 S96 12 100 10 V40 H0Z" fill="color-mix(in srgb, var(--color-surface-muted) 60%, var(--color-border))" />
+              </svg>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <SkelBar className="h-3.5 w-24 rounded-full" />
+              <SkelBar className="h-[27px] w-[190px] max-w-full rounded-lg" />
             </div>
           </>
         ) : null}
         {kind === "composition" ? (
           <>
-            <div className="mx-auto size-[200px] rounded-full border-[20px] border-(--color-surface-muted)" data-ds-part="skeleton-ring" />
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="flex items-center gap-2.5">
-                <SkelBar className="size-2.5 rounded-full" />
-                <SkelBar className="h-3 flex-1 rounded-md" />
-                <SkelBar className="h-3 w-16 rounded-md" />
-                <SkelBar className="h-3 w-9 rounded-md" />
-              </div>
-            ))}
+            <div className="flex h-[172px] justify-center">
+              <div
+                data-ds-part="skeleton-ring"
+                className="size-[172px] rounded-full border-[20px] border-[color-mix(in_srgb,var(--color-surface-muted)_60%,var(--color-border))]"
+              />
+            </div>
+            <div className="flex flex-col gap-3.5">
+              {[90, 110, 70].map((w) => (
+                <div key={w} className="flex items-center gap-2.5">
+                  <SkelBar strong className="size-2.5 rounded-full" />
+                  <div style={{ width: w }} className={cn("h-3 rounded-md", SKEL)} />
+                  <SkelBar className="ml-auto h-3 w-[70px] rounded-md" />
+                </div>
+              ))}
+            </div>
           </>
         ) : null}
         {kind === "services" ? (
           <>
-            <SkelBar className="h-[72px] w-full rounded-xl" />
-            <SkelBar className="h-2 w-full rounded-full" />
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="flex items-center gap-2.5">
-                <SkelBar className="h-3 w-4 rounded-md" />
-                <SkelBar className="size-2.5 rounded-full" />
-                <SkelBar className="h-3 flex-1 rounded-md" />
-                <SkelBar className="h-3 w-16 rounded-md" />
-                <SkelBar className="h-3 w-9 rounded-md" />
-              </div>
-            ))}
+            <div className={cn("h-[88px] w-full rounded-xl", SKEL_SOFT)} />
+            <SkelBar strong className="h-2.5 w-full rounded-full" />
+            <div className="flex flex-col gap-3.5">
+              {[130, 100, 115].map((w) => (
+                <div key={w} className="flex items-center gap-2.5">
+                  <div style={{ width: w }} className={cn("h-3.5 rounded-full", SKEL)} />
+                  <SkelBar className="ml-auto h-3.5 w-20 rounded-full" />
+                </div>
+              ))}
+            </div>
           </>
         ) : null}
       </div>
@@ -336,7 +349,7 @@ export function DChartFrame({ title, period, action, granularity, onGranularityC
                     <DTabsTrigger
                       key={option}
                       value={option}
-                      className={cn("rounded-lg px-2.5 py-1 text-[13px] shadow-none", (granularity ?? granularityOptions[0]) === option ? "bg-(--color-info-soft) text-(--color-info-soft-text) shadow-none" : "bg-transparent hover:bg-(--color-surface-muted)")}
+                      className={cn("rounded-md px-3 py-[5px] text-xs font-normal shadow-none", (granularity ?? granularityOptions[0]) === option ? "bg-(--color-brand)/8 font-medium text-(--color-info-soft-text) shadow-none" : "bg-transparent hover:bg-(--color-surface-muted)")}
                     >
                       {t(`chart.granularity.${option}`)}
                     </DTabsTrigger>
@@ -425,11 +438,11 @@ export function ChartCompareMenu({ value, options, onChange }: { value: ChartCom
             openMenu();
           }
         }}
-        className="cursor-pointer inline-flex items-center gap-2 rounded-lg border border-(--color-border) bg-(--color-surface) px-2.5 py-1 text-xs font-medium text-(--color-text) outline-none hover:bg-(--color-surface-muted) focus-visible:ring-2 focus-visible:ring-(--color-focus)/40"
+        className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-(--color-border) bg-(--color-surface) px-2.5 py-[5px] text-xs text-(--color-text-muted) outline-none hover:bg-(--color-surface-muted) focus-visible:ring-2 focus-visible:ring-(--color-focus)/40"
       >
         {value !== "none" ? <DashedSample /> : null}
         {t(`chart.compare.${value}`)}
-        <ChevronDownIcon size={14} className="text-(--color-text-muted)" />
+        <ChevronDownIcon size={10} className="text-(--color-text-muted)" />
       </button>
       {open ? (
         <ul
@@ -440,7 +453,7 @@ export function ChartCompareMenu({ value, options, onChange }: { value: ChartCom
           aria-label={t("chart.compareWith")}
           aria-activedescendant={`${id}-opt-${options[highlight]}`}
           onKeyDown={onListKeyDown}
-          className="absolute bottom-full left-0 z-20 mb-2 m-0 flex min-w-44 list-none flex-col gap-0.5 rounded-xl border border-(--color-border) bg-(--color-surface) p-1 shadow-(--shadow-md) outline-none"
+          className="absolute bottom-full left-0 z-20 mb-2 m-0 flex min-w-[190px] list-none flex-col gap-0.5 rounded-xl border border-(--color-border) bg-(--color-surface) p-1 shadow-(--shadow-md) outline-none"
         >
           {options.map((option, index) => {
             const selected = option === value;
@@ -453,14 +466,14 @@ export function ChartCompareMenu({ value, options, onChange }: { value: ChartCom
                 onMouseEnter={() => setHighlight(index)}
                 onClick={() => choose(option)}
                 className={cn(
-                  "cursor-pointer flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-xs",
-                  selected ? "bg-(--color-info-soft) font-medium text-(--color-info-soft-text)" : "text-(--color-text)",
+                  "cursor-pointer flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-[13px]",
+                  selected ? "bg-(--color-brand)/8 font-medium text-(--color-info-soft-text)" : "text-(--color-text)",
                   highlight === index && !selected && "bg-(--color-surface-muted)",
                   highlight === index && "ring-1 ring-(--color-focus)/40",
                 )}
               >
                 {t(`chart.compare.${option}`)}
-                {selected ? <CheckIcon size={14} /> : null}
+                {selected ? <CheckIcon size={12} /> : null}
               </li>
             );
           })}
@@ -472,8 +485,10 @@ export function ChartCompareMenu({ value, options, onChange }: { value: ChartCom
 
 export function DashedSample() {
   return (
-    <svg width="18" height="4" viewBox="0 0 18 4" aria-hidden="true" className="shrink-0">
-      <line x1="1" y1="2" x2="17" y2="2" stroke="color-mix(in srgb, var(--color-text-muted) 55%, var(--color-surface))" strokeWidth="2" strokeDasharray="4 3" strokeLinecap="round" />
-    </svg>
+    <span aria-hidden="true" className="flex h-0.5 w-[21px] shrink-0 gap-[3px]">
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="h-full w-[5px] rounded-[1px] bg-(--color-neutral-dot)" />
+      ))}
+    </span>
   );
 }
