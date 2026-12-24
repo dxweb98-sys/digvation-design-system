@@ -15,7 +15,9 @@ import { cn } from "../cn";
 import { useDLocalization } from "../localization";
 import { INPUT_SIZE_STYLES, type InputSize } from "../shared";
 import { eventWithValue } from "../internal/utils";
-import { XIcon } from "../internal/icons";
+import { DDropdown } from "../dropdown";
+import { CheckIcon, ChevronsUpDownIcon, XIcon } from "../internal/icons";
+import { FlagAU, FlagID, FlagMY, FlagSG } from "./phone-flags";
 
 export type InputFormat = "plain" | "currency" | "percentage";
 export type InputType =
@@ -587,3 +589,157 @@ export const DCurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
 );
 
 export type { InputSize } from "../shared";
+
+export interface PhoneCountry {
+  code: string;
+  label: string;
+  flag?: ReactNode;
+}
+
+export const PHONE_COUNTRIES: readonly PhoneCountry[] = [
+  { code: "+62", label: "Indonesia", flag: <FlagID /> },
+  { code: "+60", label: "Malaysia", flag: <FlagMY /> },
+  { code: "+65", label: "Singapore", flag: <FlagSG /> },
+  { code: "+61", label: "Australia", flag: <FlagAU /> },
+];
+
+export interface PhoneNormalizationOptions {
+  countryCode?: string;
+  maxDigits?: number;
+}
+
+// shortcut: a bare leading country code ("62811...") is only stripped when 9+ digits follow, so short national numbers that happen to start with it (e.g. SG "6512 3456") survive; upgrade to libphonenumber-style rules if a market needs it.
+export function normalizePhoneNumber(
+  raw: string,
+  { countryCode = "+62", maxDigits }: PhoneNormalizationOptions = {},
+): string {
+  const text = String(raw).trim();
+  let digits = text.replace(/\D/g, "");
+  const cc = countryCode.replace(/\D/g, "");
+  if (cc && digits.startsWith(cc)) {
+    const explicit = text.startsWith("+") || new RegExp(`^\\(?${cc}\\D`).test(text);
+    if (explicit || digits.length - cc.length >= 9) digits = digits.slice(cc.length);
+  }
+  digits = digits.replace(/^0+/, "");
+  return maxDigits ? digits.slice(0, maxDigits) : digits;
+}
+
+export interface PhoneInputProps extends Omit<
+  InputProps,
+  | "inputMode"
+  | "onChange"
+  | "onNativeChange"
+  | "type"
+  | "value"
+  | "defaultValue"
+  | "format"
+  | "prefix"
+  | "leftIcon"
+  | "leftAdornment"
+> {
+  value: string;
+  onValueChange: (value: string) => void;
+  countryCode?: string;
+  onCountryCodeChange?: (code: string) => void;
+  countries?: readonly PhoneCountry[];
+  maxDigits?: number;
+}
+
+export const DPhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
+  function DPhoneInput(
+    {
+      value,
+      onValueChange,
+      countryCode,
+      onCountryCodeChange,
+      countries = PHONE_COUNTRIES,
+      maxDigits,
+      size = "md",
+      disabled,
+      readOnly,
+      className,
+      ...props
+    },
+    ref,
+  ) {
+    const { t } = useDLocalization();
+    const [internalCode, setInternalCode] = useState(countries[0]?.code ?? "+62");
+    const code = countryCode ?? internalCode;
+    const country = countries.find((item) => item.code === code) ?? countries[0];
+    const options = { countryCode: country?.code, maxDigits };
+    const text = size === "sm" ? "text-xs" : "text-sm";
+    const current = (
+      <>
+        {country?.flag}
+        <span className="text-(--color-text)">{country?.code}</span>
+      </>
+    );
+    const prefixNode =
+      countries.length > 1 ? (
+        <span className="pointer-events-auto inline-flex items-center">
+          <DDropdown
+            closeOnItemClick
+            minWidth={240}
+            trigger={({ open }) => (
+              <button
+                type="button"
+                aria-label={t("phoneInput.countryCode")}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                disabled={disabled || readOnly}
+                className={cn("inline-flex cursor-pointer appearance-none items-center gap-1.5 border-0 bg-transparent p-0 font-medium outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-(--color-brand)/30 disabled:cursor-not-allowed", text)}
+              >
+                {current}
+                <ChevronsUpDownIcon size={14} className="text-(--color-text-muted)" />
+              </button>
+            )}
+          >
+            <div className="max-h-[55dvh] space-y-0.5 overflow-y-auto p-1.5 sm:max-h-56">
+              {countries.map((item) => {
+                const selected = item.code === country?.code;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={selected}
+                    onClick={() => {
+                      if (countryCode === undefined) setInternalCode(item.code);
+                      onCountryCodeChange?.(item.code);
+                    }}
+                    className={cn(
+                      "flex w-full cursor-pointer items-center gap-2.5 rounded-(--radius-menu-item) px-3 py-2 text-left text-sm text-(--color-text) transition-colors hover:bg-(--color-surface-muted)",
+                      selected && "bg-(--color-surface-muted) font-medium",
+                    )}
+                  >
+                    {item.flag}
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    <span className="rounded-full bg-(--color-surface-muted) px-2 py-0.5 text-xs font-normal text-(--color-text-muted) ring-1 ring-(--color-border)">{item.code}</span>
+                    {selected ? <CheckIcon size={14} className="text-(--color-brand)" /> : null}
+                  </button>
+                );
+              })}
+            </div>
+          </DDropdown>
+        </span>
+      ) : (
+        <span className={cn("inline-flex items-center gap-1.5 font-medium", text)}>{current}</span>
+      );
+    return (
+      <DInput
+        ref={ref}
+        {...props}
+        size={size}
+        disabled={disabled}
+        readOnly={readOnly}
+        type="tel"
+        inputMode="numeric"
+        autoComplete={props.autoComplete ?? "tel-national"}
+        value={value}
+        leftAdornment={prefixNode}
+        className={cn(countries.length > 1 ? (size === "sm" ? "pl-[5.5rem]" : "pl-[6rem]") : size === "sm" ? "pl-[4.25rem]" : "pl-[4.75rem]", className)}
+        onNativeChange={(event) => onValueChange(normalizePhoneNumber(event.target.value, options))}
+      />
+    );
+  },
+);
