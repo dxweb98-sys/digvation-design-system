@@ -140,8 +140,8 @@ function MiniTrend({ values, compare, emphasis }: { values: number[]; compare?: 
       />
       <span
         data-ds-part="trend-dot"
-        className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current"
-        style={{ left: `${last.x}%`, top: last.y, boxShadow: "0 0 0 4px color-mix(in srgb, currentColor 22%, transparent)" }}
+        className={cn("absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-current", emphasis ? "border-(--color-brand)" : "border-(--color-surface)")}
+        style={{ left: `${last.x}%`, top: last.y, boxShadow: "0 0 0 5px color-mix(in srgb, currentColor 20%, transparent)" }}
       />
     </div>
   );
@@ -210,7 +210,7 @@ export function DStatCard({
 
   const content = (
     <div className="flex flex-col gap-3.5">
-      <div className={cn("flex items-center gap-2.5 text-sm", muted)}>
+      <div className={cn("flex items-center gap-2.5 text-[13px]", muted)}>
         {icon ? (
           <span
             aria-hidden="true"
@@ -238,7 +238,7 @@ export function DStatCard({
           <span
             data-ds-part="delta"
             className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium",
+              "inline-flex items-center gap-1 rounded-full px-2 py-[3px] font-medium",
               emphasis ? "bg-white/20 text-(--color-brand-foreground)" : SENTIMENT_PILL[sentiment as StatDeltaSentiment],
             )}
           >

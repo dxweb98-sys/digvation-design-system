@@ -26,7 +26,7 @@ export const CHART_TONE_VAR: Record<ChartTone, string> = {
   neutral: "var(--color-neutral-dot)",
 };
 
-export const DEFAULT_TONE_SEQUENCE: readonly ChartTone[] = ["brand", "yellow", "coral", "mint", "lavender", "sky", "info", "neutral"];
+export const DEFAULT_TONE_SEQUENCE: readonly ChartTone[] = ["brand", "yellow", "coral", "mint", "sky", "lavender", "info", "neutral"];
 
 export function toneColor(tone: ChartTone | undefined, index: number): string {
   return CHART_TONE_VAR[tone ?? DEFAULT_TONE_SEQUENCE[index % DEFAULT_TONE_SEQUENCE.length]];

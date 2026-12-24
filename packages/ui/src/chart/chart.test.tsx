@@ -288,17 +288,17 @@ describe("Chart card skeletons", () => {
   });
   it("trend skeleton has 3 tab placeholders, a wave area and legend placeholders", () => {
     const { container } = render(<DChartFrame title="x" loading skeleton="trend" />);
-    expect(container.querySelectorAll(".w-16.rounded-lg")).toHaveLength(3);
+    expect(container.querySelectorAll(".h-6.w-14.rounded-lg")).toHaveLength(3);
     expect(container.querySelector("[data-ds-part='skeleton-wave']")).not.toBeNull();
-    expect(container.querySelector(".h-7.w-32")).not.toBeNull();
+    expect(container.querySelector(".h-\\[27px\\].w-\\[190px\\]")).not.toBeNull();
   });
   it("composition has a grey ring and 3 legend rows; services has a highlight, a share bar and 3 rows", () => {
     const { container, rerender } = render(<DChartFrame title="x" loading skeleton="composition" />);
     expect(container.querySelector("[data-ds-part='skeleton-ring']")).not.toBeNull();
     expect(container.querySelectorAll(".gap-2\\.5")).toHaveLength(3);
     rerender(<DChartFrame title="x" loading skeleton="services" />);
-    expect(container.querySelector(".h-\\[72px\\]")).not.toBeNull();
-    expect(container.querySelector(".h-2.w-full.rounded-full")).not.toBeNull();
+    expect(container.querySelector(".h-\\[88px\\]")).not.toBeNull();
+    expect(container.querySelector(".h-2\\.5.w-full.rounded-full")).not.toBeNull();
     expect(container.querySelectorAll(".gap-2\\.5")).toHaveLength(3);
   });
   it("the single shimmer sweep is hidden (static card) under prefers-reduced-motion", () => {

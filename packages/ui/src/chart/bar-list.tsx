@@ -105,19 +105,19 @@ export function DBarList({
 
   return (
     <div data-ds-component="bar-list" data-animate={animate ? "true" : undefined} role="group" aria-label={ariaLabel} className={cn("flex flex-col gap-4", className)}>
-      <div data-ds-part="highlight" className="flex items-start justify-between gap-3 rounded-xl bg-(--color-info-soft) px-4 py-3">
+      <div data-ds-part="highlight" className="flex items-start justify-between gap-3 rounded-xl bg-(--color-brand)/8 p-4">
         <div className="min-w-0">
           <p className="m-0 text-xs font-medium text-(--color-info-soft-text)">{highlightLabel ?? t("chart.topLabel")}</p>
-          <p className="m-0 mt-0.5 truncate text-sm font-semibold text-(--color-text)">{first.label}</p>
-          <p className="m-0 mt-0.5 text-xs text-(--color-text-muted)">
+          <p className="m-0 mt-1 truncate text-lg font-semibold leading-snug text-(--color-text)">{first.label}</p>
+          <p className="m-0 mt-1 text-xs text-(--color-text-muted)">
             {first.secondaryLabel ? `${first.secondaryLabel} · ` : ""}
             {percents[0]}% {t("chart.ofTotal")}
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="m-0 text-sm font-semibold tabular-nums text-(--color-text)">{first.valueLabel ?? valueFormat(first.value)}</p>
+          <p className="m-0 text-xl font-semibold tabular-nums leading-snug text-(--color-text)">{first.valueLabel ?? valueFormat(first.value)}</p>
           {delta ? (
-            <p data-ds-part="delta" className={cn("m-0 mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium", SENTIMENT_CLASS[deltaSentiment as keyof typeof SENTIMENT_CLASS])}>
+            <p data-ds-part="delta" className={cn("m-0 mt-1 inline-flex items-center gap-1 text-xs font-medium", SENTIMENT_CLASS[deltaSentiment as keyof typeof SENTIMENT_CLASS])}>
               <DeltaIcon direction={delta.direction} />
               <span className="sr-only">{t(`statCard.${delta.direction}`)} </span>
               {delta.text}
@@ -128,7 +128,7 @@ export function DBarList({
       </div>
 
       {total > 0 ? (
-        <div aria-hidden="true" data-ds-part="share-bar" className="ds-chart-grow flex h-2 gap-0.5 overflow-hidden rounded-full">
+        <div aria-hidden="true" data-ds-part="share-bar" className="ds-chart-grow flex h-2.5 gap-0.5 overflow-hidden rounded-full">
           {rows.map((row, index) =>
             row.value > 0 ? <span key={row.id} className="block h-full rounded-full" style={{ flex: `${row.value} 1 0%`, background: toneColor(row.tone, index) }} /> : null,
           )}
@@ -136,19 +136,19 @@ export function DBarList({
       ) : null}
 
       {rest.length > 0 ? (
-        <ChartScrollArea maxHeight={maxHeight} rowCount={rest.length} aria-label={`${ariaLabel} (2–${rows.length})`}>
-          <ol start={2} className="m-0 flex list-none flex-col gap-3 p-0">
+        <ChartScrollArea className="pt-3.5" maxHeight={maxHeight} rowCount={rest.length} aria-label={`${ariaLabel} (2–${rows.length})`}>
+          <ol start={2} className="m-0 flex list-none flex-col gap-3.5 p-0">
             {rest.map((row, offset) => {
               const index = offset + 1;
               return (
-                <li key={row.id} className="grid grid-cols-[1.25rem_0.625rem_minmax(0,1fr)_5rem_2.5rem] items-center gap-x-2 text-sm">
-                  <span className="text-[13px] tabular-nums text-(--color-text-muted)">{index + 1}</span>
-                  <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: toneColor(row.tone, index) }} />
+                <li key={row.id} className="grid grid-cols-[0.875rem_0.5rem_minmax(0,1fr)_4.75rem_1.875rem] items-center gap-x-2 text-sm">
+                  <span className="text-xs tabular-nums text-(--color-neutral-dot)">{index + 1}</span>
+                  <span aria-hidden="true" className="size-2 rounded-full" style={{ background: toneColor(row.tone, index) }} />
                   <span className="flex min-w-0 items-baseline gap-2">
                     <span className="min-w-0 truncate text-(--color-text)">{row.label}</span>
                     {row.secondaryLabel ? <span className="shrink-0 text-xs text-(--color-text-muted)">{row.secondaryLabel}</span> : null}
                   </span>
-                  <span className="text-right font-medium tabular-nums text-(--color-text)">{row.valueLabel ?? valueFormat(row.value)}</span>
+                  <span className="mr-0.5 text-right tabular-nums text-(--color-text)">{row.valueLabel ?? valueFormat(row.value)}</span>
                   <span className="text-right text-xs tabular-nums text-(--color-text-muted)">{percents[index]}%</span>
                 </li>
               );

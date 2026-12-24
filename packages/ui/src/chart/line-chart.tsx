@@ -310,8 +310,8 @@ export function DLineChart({
     </div>
     {onCompareChange ? (
       <div data-ds-component="line-chart-legend" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-(--color-text-muted)">
-        <span className="inline-flex items-center gap-2 text-(--color-text)">
-          <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: lines[0]?.color }} />
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-2 rounded-full" style={{ background: lines[0]?.color }} />
           {primary.label}
         </span>
         <span className="inline-flex items-center gap-2">
