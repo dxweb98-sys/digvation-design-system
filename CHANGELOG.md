@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+- `DCardLink`, `DListRow`, `DCardList`, `DFindingList`, `DAskBox`, `DAnswerPanel` for dashboard cards, plus `list` and `insight` skeletons on `DChartFrame` (DIG-315).
+- `DChartCompare` (compare-period select with `labelled` and `placement`) and `DLineChart` `formatTooltipTitle`.
+
+### Changed
+- `DLineChart` geometry, axis labels and tooltip, and the Tren card (skeleton, empty, error) follow the FigCraft master.
+- `DChartDataTable` shows up and down changes as a soft pill with an arrow.
+- `DNumberTicker` starts counting when it scrolls into view.
+- Compare option "Periode lalu" is now "Periode sebelumnya"; month-year picker and soft badge sizes match master.
+
 ### Changed
 - `DChartFrame` header now has a bottom divider, and granularity moves out of the header into a toolbar row (`legend` on the left, granularity on the right). New slots `summary` (key figures under the header) and `footer` (row with top divider); toolbar, summary and footer show only in the data state. New `DChartKey` (dot or dashed-line legend row) and `DLineChart` `hideLegend` for a legend that lives in the frame. The `trend` skeleton mirrors this layout. Default chart error text is now "Grafik tidak bisa dimuat" with a localized hint line ("Periksa koneksi, lalu muat ulang." / "Check your connection, then reload.").
 - `DFilterButton` cells follow the dashboard design: 38px icon cell, label with 14px side padding, 36px chevron cell, two 1x18 dividers (205x40 for "30 hari terakhir").
