@@ -13,6 +13,7 @@
 - `DDialog` mobile polish: close button centred with the title block, long titles and descriptions wrap, and body/footer respect the bottom safe area.
 
 ### Added
+- `DPhoneInput`, `normalizePhoneNumber` and `PHONE_COUNTRIES`: phone field built on `DInput` (same label, hint, error, size and disabled behaviour). The consumer value is the digits-only national number; the country code is chosen from a small native list (Indonesia +62, Malaysia +60, Singapore +65, Australia +61, replace via `countries`) or shown as a fixed prefix when only one country is given. A leading `0` is never allowed and a pasted country code is removed, never duplicated.
 - `DNumberTicker` and `useAnimatedNumber`: numbers count up on first appearance and on every value change, starting from the number currently shown (a new value retargets the running animation, no queue). Assistive tech always reads the final formatted value; `prefers-reduced-motion` shows it immediately. `DStatCard` ticks any numeric `value` (optional `formatValue`), `DDonutChart` a numeric `total.value` with `total.format`, and `DBarList` ticks its values (donut and bar list only with `animate`).
 - `DDataTable` `animate` and `DBarList` `animate` stagger rows in (first 8 only, `--motion-stagger-step` apart). Default off.
 - `DChartFrame` and `DStatCard` fade in when loading ends instead of swapping instantly (same outer size, no layout shift).

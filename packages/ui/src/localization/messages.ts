@@ -60,6 +60,7 @@ export const idMessages = {
   'pagination.next': 'Halaman berikutnya',
   'pagination.page': 'Halaman {page}',
 
+  'phoneInput.countryCode': 'Kode negara',
   'dataTable.empty': 'Tidak ada data',
   'dataTable.searchPlaceholder': 'Cari...',
   'dataTable.toggleFilters': 'Tampilkan/sembunyikan filter',
@@ -230,6 +231,7 @@ export const enMessages: Record<keyof typeof idMessages, string> = {
   'dataTable.empty': 'No data',
   'dataTable.searchPlaceholder': 'Search...',
   'dataTable.toggleFilters': 'Toggle filters',
+  'phoneInput.countryCode': 'Country code',
   'dataTable.actions': 'Actions',
   'dataTable.showing': 'Showing',
   'dataTable.ofData': 'of {total} data',
