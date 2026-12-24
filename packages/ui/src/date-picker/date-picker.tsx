@@ -21,7 +21,7 @@ import {
 } from "../internal/overlay/use-overlay";
 import { isDayDisabled } from "../internal/date-bounds";
 import { MonthYearHeader, MonthYearView } from "../internal/month-year-view";
-import { lockDocumentScroll } from "../internal/scroll-lock";
+import { MobileDrawer } from "../internal/overlay/mobile-drawer";
 import { TimePickerPanel } from "../internal/time/time-picker-panel";
 import {
   getCurrentTimeValue,
@@ -255,11 +255,6 @@ function TimePickerPopover({
     };
   }, [isMobile]);
 
-  useEffect(() => {
-    if (!open || !isMobile) return;
-    return lockDocumentScroll();
-  }, [isMobile, open]);
-
   const markInteraction = () => {
     interactedRef.current = true;
   };
@@ -361,46 +356,36 @@ function TimePickerPopover({
 
   if (isMobile) {
     return createPortal(
-      <div
-        data-ds-component="date-picker-time"
-        data-ds-surface="drawer"
-        data-state={open ? "open" : "closed"}
-        className="fixed inset-0 z-[10000] flex items-end justify-center overflow-hidden"
-        onPointerDown={(event) => event.stopPropagation()}
-        onMouseDown={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.stopPropagation();
-            onCancel();
-          }
+      <MobileDrawer
+        open={open}
+        onBackdropPress={onCancel}
+        panelRef={popoverRef}
+        component="date-picker-time"
+        zClassName="z-[10000]"
+        rootProps={{
+          onPointerDown: (event) => event.stopPropagation(),
+          onMouseDown: (event) => event.stopPropagation(),
+          onKeyDown: (event) => {
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              onCancel();
+            }
+          },
         }}
-      >
-        <div
-          aria-hidden="true"
-          data-state={open ? "open" : "closed"}
-          className="ds-overlay-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-[1px]"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) onCancel();
-          }}
-        />
-        <div
-          ref={popoverRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("datePicker.time")}
-          data-state={open ? "open" : "closed"}
-          className="ds-drawer-panel relative z-10 flex max-h-[min(88dvh,calc(100dvh-16px))] w-full flex-col overflow-hidden rounded-t-2xl border-t border-(--color-border) bg-(--color-surface) pb-[max(12px,env(safe-area-inset-bottom))] shadow-(--shadow-lg) outline-none"
-          onPointerDown={(event) => {
+        panelProps={{
+          role: "dialog",
+          "aria-modal": true,
+          "aria-label": t("datePicker.time"),
+          onPointerDown: (event) => {
             event.stopPropagation();
             markInteraction();
-          }}
-          onKeyDownCapture={markInteraction}
-          onWheelCapture={markInteraction}
-        >
-          <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-(--color-border)" />
-          {content}
-        </div>
-      </div>,
+          },
+          onKeyDownCapture: markInteraction,
+          onWheelCapture: markInteraction,
+        }}
+      >
+        {content}
+      </MobileDrawer>,
       document.body,
     );
   }

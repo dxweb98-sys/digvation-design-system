@@ -18,7 +18,7 @@ import {
   useIsMobileOverlay,
   usePresence,
 } from "../internal/overlay/use-overlay";
-import { lockDocumentScroll } from "../internal/scroll-lock";
+import { MobileDrawer } from "../internal/overlay/mobile-drawer";
 import { DropdownContext } from "./dropdown-context";
 
 export interface DropdownProps {
@@ -102,11 +102,6 @@ export function DDropdown({
   });
 
   useEffect(() => {
-    if (!isMobile || !drawerMounted) return;
-    return lockDocumentScroll();
-  }, [drawerMounted, isMobile]);
-
-  useEffect(() => {
     if (!open) return;
     const outside = (event: MouseEvent) => {
       const target = event.target as Node;
@@ -157,57 +152,30 @@ export function DDropdown({
       {shouldRender && typeof document !== "undefined"
         ? createPortal(
             isMobile ? (
-              <div
-                data-ds-component="dropdown"
-                data-ds-surface="drawer"
-                data-state={open ? "open" : "closed"}
-                className="fixed inset-0 z-9999 flex items-end justify-center overflow-hidden"
-              >
-                <div
-                  aria-hidden="true"
-                  data-state={open ? "open" : "closed"}
-                  className="ds-overlay-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-[1px]"
-                  onMouseDown={(event) => {
-                    if (event.target === event.currentTarget) close();
-                  }}
-                />
-                <div
-                  ref={floatingRef}
-                  role={contentRole}
-                  aria-modal={contentRole === "dialog" ? true : undefined}
-                  tabIndex={-1}
-                  data-ds-component="dropdown"
-                  data-ds-surface="drawer"
-                  data-state={open ? "open" : "closed"}
-                  onClick={(event) => {
+              <MobileDrawer
+                open={open}
+                onBackdropPress={close}
+                panelRef={floatingRef}
+                component="dropdown"
+                panelComponent="dropdown"
+                panelProps={{
+                  role: contentRole,
+                  "aria-modal": contentRole === "dialog" ? true : undefined,
+                  tabIndex: -1,
+                  onClick: (event) => {
                     if (!closeOnItemClick) return;
                     const target = event.target as HTMLElement;
-                    if (
-                      target.closest(
-                        "button, [role='option'], [role='menuitem'], a",
-                      )
-                    )
-                      close();
-                  }}
-                  className="ds-drawer-panel relative z-10 flex max-h-[min(88dvh,calc(100dvh-16px))] w-full flex-col overflow-hidden rounded-t-2xl border-t border-(--color-border) bg-(--color-surface) pb-[max(12px,env(safe-area-inset-bottom))] shadow-(--shadow-lg) outline-none"
-                >
-                  <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-(--color-border)" />
-                  {mobileHeader ? (
-                    <div className="shrink-0 border-b border-(--color-border) p-2">
-                      {mobileHeader}
-                    </div>
-                  ) : null}
-                  <div
-                    className={cn(
-                      "min-h-0 flex-1 overscroll-contain",
-                      contentPadding && "py-1",
-                      contentClassName,
-                    )}
-                  >
-                    {children}
-                  </div>
+                    if (target.closest("button, [role='option'], [role='menuitem'], a")) close();
+                  },
+                }}
+              >
+                {mobileHeader ? (
+                  <div className="shrink-0 border-b border-(--color-border) p-2">{mobileHeader}</div>
+                ) : null}
+                <div className={cn("min-h-0 flex-1 overscroll-contain", contentPadding && "py-1", contentClassName)}>
+                  {children}
                 </div>
-              </div>
+              </MobileDrawer>
             ) : (
               <div
                 ref={floatingRef}
