@@ -4,13 +4,7 @@ import { cn } from '../cn';
 import { DDropdown, type FloatingScrollBehavior } from '../dropdown';
 import { useDLocalization } from '../localization';
 import type { SelectOption } from '../select';
-
-function ClearIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5"><path d="m18 6-12 12M6 6l12 12" /></svg>;
-}
-function ChevronIcon({ open }: { open: boolean }) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={cn('size-3.5 transition-transform', open && 'rotate-180')}><path d="m6 9 6 6 6-6" /></svg>;
-}
+import { ChevronDownIcon, XIcon } from "../internal/icons";
 
 export interface SelectFilterProps {
   label?: ReactNode;
@@ -28,6 +22,7 @@ export interface SelectFilterProps {
 }
 
 /** Filter-specific DSelect from oldUi: label lives inside the trigger, not above it. */
+/** @deprecated Use `DSelect` inside `DFilterBar` instead. Removed in the next major release. */
 export function DSelectFilter({
   label,
   placeholder,
@@ -108,10 +103,10 @@ export function DSelectFilter({
                   }}
                   className="rounded-md p-0.5 hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text)]"
                 >
-                  <ClearIcon />
+                  <XIcon className="size-3.5" />
                 </button>
               ) : null}
-              <ChevronIcon open={open} />
+              <ChevronDownIcon className={cn("size-3.5 transition-transform", open && "rotate-180")} />
             </div>
           </div>
         )}

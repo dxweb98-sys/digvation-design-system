@@ -16,6 +16,7 @@ export interface StatusFilterProps {
   allLabel?: ReactNode;
 }
 
+/** @deprecated Compose status chips yourself inside `DFilterBar`. Removed in the next major release. */
 export function DStatusFilter({ label, options, value, onChange, allLabel }: StatusFilterProps) {
   const { t } = useDLocalization();
   const resolvedAllLabel = allLabel ?? t('statusFilter.all');

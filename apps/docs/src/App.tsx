@@ -23,7 +23,7 @@ import {
   DCurrencyInput,
   DDataTable,
   DDatePicker,
-  DDateRangeFilter,
+  DFilterBar,
   DDecimalInput,
   DDialog,
   DDropdown,
@@ -41,7 +41,6 @@ import {
   DTimePicker,
   DSearchInput,
   DSelect,
-  DSelectFilter,
   DSeparator,
   DSkeleton,
   DTableSkeleton,
@@ -49,7 +48,6 @@ import {
   DFormSkeleton,
   DSpinner,
   DSplashScreen,
-  DStatusFilter,
   DTabs,
   DTabsContent,
   DTabsList,
@@ -360,8 +358,6 @@ function FormExamples() {
   });
   const [status, setStatus] = useState("active");
   const [filter, setFilter] = useState<string | number | null>("all");
-  const [from, setFrom] = useState("2026-09-01");
-  const [to, setTo] = useState("2026-09-30");
   return (
     <>
       <DocSection
@@ -642,12 +638,12 @@ function FormExamples() {
       />
       <DocSection
         id="filters"
-        title="Filter helpers"
-        apiName="SelectFilterProps"
-        description="Komponen filter reusable untuk toolbar dan data views."
+        title="Filter bar"
+        apiName="FilterBarProps"
+        description="Wadah layout saja untuk filter di header page atau slot filters DDataTable. Isinya kontrol D* milik consumer."
         preview={
-          <div className="stack">
-            <DSelectFilter
+          <DFilterBar aria-label="Filters">
+            <DSelect
               label="Category"
               value={filter}
               onChange={setFilter}
@@ -657,28 +653,16 @@ function FormExamples() {
                 { label: "Service", value: "service" },
               ]}
             />
-            <DStatusFilter
-              label="Status"
-              value={status}
-              onChange={setStatus}
-              options={[
-                { label: "Active", value: "active", count: 12 },
-                { label: "Draft", value: "draft", count: 4 },
-              ]}
+            <DRangeDatePicker
+              label="Period"
+              value={range}
+              onChange={(next) =>
+                setRange({ start: next.start ?? "", end: next.end ?? "" })
+              }
             />
-            <DDateRangeFilter
-              from={from}
-              to={to}
-              onFromChange={setFrom}
-              onToChange={setTo}
-              onClear={() => {
-                setFrom("");
-                setTo("");
-              }}
-            />
-          </div>
+          </DFilterBar>
         }
-        code={`<DSelectFilter label="Category" options={options} value={category} onChange={setCategory} />`}
+        code={`<DFilterBar aria-label="Filters">\n  <DSelect label="Category" options={options} value={category} onChange={setCategory} />\n  <DRangeDatePicker label="Period" value={range} onChange={setRange} />\n</DFilterBar>`}
       />
     </>
   );

@@ -366,12 +366,14 @@ export function DDataTable<T>({
       {filters ? (
         <div
           className={cn(
-            "overflow-hidden transition-all duration-300",
-            showFilters ? "max-h-55 opacity-100" : "max-h-0 opacity-0",
+            "grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none",
+            showFilters ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
         >
-          <div className="flex flex-wrap items-center gap-2 border-b border-(--color-border) px-4 py-3">
-            {filters}
+          <div className="min-h-0 overflow-hidden">
+            <div className="flex flex-wrap items-center gap-2 border-b border-(--color-border) px-4 py-3">
+              {filters}
+            </div>
           </div>
         </div>
       ) : null}
