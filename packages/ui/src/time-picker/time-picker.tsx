@@ -15,34 +15,7 @@ import {
 } from "../internal/time/time-utils";
 import { useDLocalization } from "../localization";
 import { INPUT_SIZE_STYLES, type InputSize } from "../shared";
-
-function ClockIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-3.5"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
-  );
-}
-function ClearIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-3.5"
-    >
-      <path d="m18 6-12 12M6 6l12 12" />
-    </svg>
-  );
-}
+import { ClockIcon, XIcon } from "../internal/icons";
 
 export type TimePickerVariant = TimePrecision;
 export type TimePickerMinuteStep = TimeMinuteStep;
@@ -205,7 +178,7 @@ export function DTimePicker({
               )}
             >
               <span className="text-(--color-text-muted)">
-                <ClockIcon />
+                <ClockIcon className="size-3.5" />
               </span>
               <span className="min-w-0 flex-1 truncate tabular-nums">
                 {display || resolvedPlaceholder}
@@ -224,7 +197,7 @@ export function DTimePicker({
                 }}
                 className="absolute right-2 top-1/2 -translate-y-1/2 appearance-none rounded-md border-0 bg-transparent p-1 text-(--color-text-muted) shadow-none hover:bg-(--color-surface-muted)"
               >
-                <ClearIcon />
+                <XIcon className="size-3.5" />
               </button>
             ) : null}
           </div>

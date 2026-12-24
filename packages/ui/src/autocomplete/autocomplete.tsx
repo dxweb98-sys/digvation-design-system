@@ -15,62 +15,8 @@ import { useIsMobileOverlay } from "../internal/overlay/use-overlay";
 import { useDLocalization } from "../localization";
 import { INPUT_SIZE_STYLES, type InputSize } from "../shared";
 import type { SelectOption } from "../select";
-
-function SearchIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={className}
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-4-4" />
-    </svg>
-  );
-}
-
-function ClearIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-3.5"
-      aria-hidden="true"
-    >
-      <path d="m18 6-12 12M6 6l12 12" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={cn(
-        "size-4 transition-transform duration-150",
-        open && "rotate-180",
-      )}
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
-function sameValue(
-  left: string | number | null | undefined,
-  right: string | number | null | undefined,
-) {
-  return String(left ?? "") === String(right ?? "");
-}
+import { sameValue } from "../internal/utils";
+import { SearchIcon, XIcon, ChevronDownIcon } from "../internal/icons";
 
 export type AutocompleteOption = SelectOption;
 
@@ -423,10 +369,10 @@ export function DAutocomplete({
                     }}
                     className="cursor-pointer flex size-4 shrink-0 items-center justify-center self-center rounded-md text-(--color-text-muted) transition-colors hover:bg-(--color-surface-muted)"
                   >
-                    <ClearIcon />
+                    <XIcon className="size-3.5" />
                   </span>
                 ) : null}
-                {!disabled ? <ChevronDownIcon open={open} /> : null}
+                {!disabled ? <ChevronDownIcon className={cn("size-4 transition-transform duration-150", open && "rotate-180")} /> : null}
               </div>
             </div>
           ) : (
@@ -504,7 +450,7 @@ export function DAutocomplete({
                     s.clear,
                   )}
                 >
-                  <ClearIcon />
+                  <XIcon className="size-3.5" />
                 </button>
               ) : null}
             </div>

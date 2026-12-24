@@ -1,1 +1,1 @@
-export { DBadge, type BadgeProps, type BadgeVariant } from './badge';
+export { DBadge, type BadgeProps, type BadgeTone, type BadgeVariant } from './badge';

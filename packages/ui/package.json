@@ -1,6 +1,6 @@
 {
   "name": "@digvation/ui",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Reusable Digvation React design system",
   "license": "MIT",
   "type": "module",
@@ -15,6 +15,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js",
+      "require": "./dist/icons.cjs"
     },
     "./styles.css": "./dist/styles.css"
   },
@@ -36,7 +41,7 @@
   },
   "scripts": {
     "build": "npm run build:js && npm run build:css",
-    "build:js": "tsup src/index.ts --format esm,cjs --dts --clean --sourcemap --external react --external react-dom",
+    "build:js": "tsup src/index.ts src/icons.ts --format esm,cjs --dts --clean --sourcemap --external react --external react-dom",
     "build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build",
@@ -48,6 +53,7 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "lucide-react": "^1.96.0",
     "tailwind-merge": "^3.3.0"
   },
   "devDependencies": {

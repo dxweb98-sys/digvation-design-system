@@ -14,6 +14,8 @@ import {
 import { cn } from "../cn";
 import { useDLocalization } from "../localization";
 import { INPUT_SIZE_STYLES, type InputSize } from "../shared";
+import { eventWithValue } from "../internal/utils";
+import { XIcon } from "../internal/icons";
 
 export type InputFormat = "plain" | "currency" | "percentage";
 export type InputType =
@@ -25,19 +27,6 @@ export type InputType =
   | "url"
   | "search";
 
-function ClearIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={className}
-    >
-      <path d="m18 6-12 12M6 6l12 12" />
-    </svg>
-  );
-}
 function EyeIcon({
   closed,
   className,
@@ -83,13 +72,6 @@ function formatLegacyCurrency(value: string | number): string {
   const raw = String(value).replace(/\D/g, "");
   if (!raw || Number(raw) === 0) return "";
   return raw.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-
-function eventWithValue(value: string): ChangeEvent<HTMLInputElement> {
-  return {
-    target: { value },
-    currentTarget: { value },
-  } as ChangeEvent<HTMLInputElement>;
 }
 
 function countDigitsAfterCaret(value: string, caret: number | null) {
@@ -253,7 +235,7 @@ export const DInput = forwardRef<HTMLInputElement, InputProps>(function DInput(
   };
 
   const handleClear = () => {
-    const event = eventWithValue("");
+    const event = eventWithValue<HTMLInputElement>("");
     if (!isControlled) setInternalValue("");
     onClear?.();
     onChange?.("", event);
@@ -392,7 +374,7 @@ export const DInput = forwardRef<HTMLInputElement, InputProps>(function DInput(
                   size === "sm" ? "p-0.5" : "p-1",
                 )}
               >
-                <ClearIcon className={size === "sm" ? "size-3" : "size-3.5"} />
+                <XIcon className={size === "sm" ? "size-3" : "size-3.5"} />
               </button>
             ) : null}
             {!loading && type === "password" ? (

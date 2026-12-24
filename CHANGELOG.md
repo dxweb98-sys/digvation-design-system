@@ -2,6 +2,38 @@
 
 ## [Unreleased]
 
+## 2.1.0 - 2026-12-24
+
+### Added
+- `DStatCard`: delta is a tinted pill (up green, down red, flat grey with a dash) with a vector triangle; optional bottom mini trend (`trend`, 2+ points) with gradient area, two faint guide lines, a fading vertical guide and an end dot with halo, plus an optional dashed previous-period line (`trendCompare`). The curve reuses the chart monotone helper. Decorative (`aria-hidden`).
+- `DChartFrame`: `skeleton` (`trend | composition | services`) renders a card-shaped loading placeholder with the same outer size and structure, neutral greys, no text, one shimmer sweep (static under `prefers-reduced-motion`), `aria-busy` and a hidden "Memuat" label.
+- `DChartFrame`: quiet text tabs in the header (`granularity`, `onGranularityChange`, `granularityOptions`; Harian | Mingguan | Bulanan, no box, active tab = soft brand tint).
+- `DLineChart`: `compare` (`none | previous_period | previous_year`), `onCompareChange` and `compareOptions`. With `onCompareChange` a legend row appears under the chart (`● Periode ini  Bandingkan dengan [chip ▾]`); the chip is a keyboard-operable listbox that opens above it. `compare="none"` hides the dashed series, its legend sample and the tooltip difference line.
+- Trend deltas (`DStatCard`, `DLineChart` tooltip, `DBarList` rank 1) use a small vector triangle (or a grey dash when flat) that is `aria-hidden`; the direction is also in the accessible text ("naik 12% dari periode lalu").
+- Localization: `chart.compare*`, `chart.granularity*`, `chart.topLabel`, `chart.ofTotal`, `chart.fromPreviousPeriod`, `statCard.up|down|flat`.
+- `DDatePicker` and `DRangeDatePicker`: clicking the month header (plain text, button semantics, `aria-label` "Pilih bulan dan tahun", `aria-expanded`) opens a month grid whose title is the year as plain text; arrows move one year, clicking the year opens a 12-year grid (e.g. 2020 – 2031, arrows move 12 years), picking returns one level up, Escape goes back one level. In the range picker each month header opens its own selector and the right month follows the left. Optional `showMonthYearPicker` (default `true`).
+- `DDatePicker` and `DRangeDatePicker`: `isDateDisabled` predicate. `DRangeDatePicker` also gets `minDate`, `maxDate` and `disallowDisabledInRange`. Quick ranges are clamped to min/max and disabled when nothing is left ("All time" is disabled when limits are set). Months and years are disabled from min/max only; navigation arrows disable at the limits.
+- Localization: `datePicker.selectMonthYear`, `selectYear`, `previousYear`, `nextYear`, `previousYears`, `nextYears`, `backToMonths`.
+- Added `DBadge` `tone="soft"` for `default`, `success`, `warning`, `danger` and `info`: tinted surface, dark text and a coloured dot. Adds semantic tokens `--color-{success,warning,danger,info,neutral}-soft` and `-soft-text` (>= 4.5:1) plus `--color-neutral-dot`, with dark-mode values and `ThemeTokens` mappings. Default `tone="tint"` is unchanged.
+- Added `DStatCard` and `DStatCardGroup`: text-first KPI card (`default`/`emphasis` tones, delta with sentiment, optional icon/accent/trend/note, loading skeleton, empty line, button/link semantics) and a responsive 1/2/4-column group with opt-in staggered entrance.
+- Added pure-SVG chart components `DDonutChart`, `DLineChart` and `DBarList`, shared `DChartFrame`, `DChartTooltip` and `DChartLegend` (legend/list scroll hint), and `formatCompactCurrency` / `formatFullCurrency` (rb/jt/M/T for `id`, K/M/B/T otherwise). Loading, empty and error states, keyboard access, hidden data table, and opt-in motion that respects `prefers-reduced-motion`. No new dependency.
+- Added `chart.*` localization messages.
+- Added `DFilterBar`, a layout-only wrapper for filter controls in page headers or the `DDataTable` `filters` slot. It owns no filter state and ships no controls.
+- Added regression tests for the `DDataTable` action menu and toolbar and for the `DDatePicker` date-time Apply/Cancel footer.
+
+### Changed
+- `DBarList` follows the approved "Layanan terlaris" card: highlight block for rank 1 (label, name, `N kali · X% dari total`, revenue, optional `delta`), one stacked share bar in the donut accent colours, then a scrollable list for ranks 2+ (rank, dot, name, count, revenue, percent). The `max` prop was removed (unreleased API).
+- Deprecated `DSelectFilter`, `DStatusFilter` and `DDateRangeFilter` in favor of composing `DSelect` / `DRangeDatePicker` inside `DFilterBar`. They remain exported until the next major release.
+- `DDataTable` filter panel now expands to its content height instead of clipping at 220px.
+- Components now share one icon set (`internal/icons`, backed by `lucide-react`) instead of ten copies of inline `ClearIcon` and other duplicated SVGs; `sameValue` and `eventWithValue` helpers are shared too.
+- `lucide-react` is a regular dependency of `@digvation/ui`, so consuming projects do not install an icon pack. Icons are also available via the new `@digvation/ui/icons` entry (additive).
+- `DDataTable` toolbar keeps the filter trigger and `headerActions` on one row on narrow screens and wraps them only when space runs out.
+- `DDialog` close button has a larger touch target on mobile (40px) and keeps 32px from `sm` up.
+- `DDataTable` action menu has horizontal hover inset (`px-1.5`) and the `DDatePicker` date-time footer stays fixed below the scrolling body (both already shipped; now documented and tested).
+
+### Fixed
+- README now documents `@digvation/ui@2.0.0` and `^2.0.0` instead of 1.0.0.
+
 ## 2.0.0 - 2026-12-05
 
 ### Breaking
