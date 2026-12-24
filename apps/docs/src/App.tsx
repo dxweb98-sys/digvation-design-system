@@ -54,6 +54,7 @@ import {
   DFilterChip,
   DDecimalInput,
   DDialog,
+  DSheet,
   DDropdown,
   DEmptyState,
   DExportButton,
@@ -165,6 +166,7 @@ const navItems: NavItem[] = [
   { id: "dropdown", label: "DDropdown", group: "Overlay" },
   { id: "tooltip", label: "DTooltip", group: "Overlay" },
   { id: "dialog", label: "DDialog", group: "Overlay" },
+  { id: "sheet", label: "DSheet", group: "Overlay" },
   { id: "notification", label: "DNotificationPanel", group: "Overlay" },
   { id: "export", label: "DExportButton", group: "Actions" },
   { id: "utilities", label: "DSeparator / DSpinner", group: "Display" },
@@ -828,6 +830,26 @@ function InfiniteScrollDemo() {
   );
 }
 
+function SheetDemo() {
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  return (
+    <div className="row-wrap">
+      <DButton onClick={() => { setLong(false); setOpen(true); }}>Buka sheet</DButton>
+      <DButton variant="outline" onClick={() => { setLong(true); setOpen(true); }}>Sheet dengan isi panjang</DButton>
+      <DSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Filter transaksi"
+        description="Pilih rentang dan status."
+        footer={<div className="flex justify-end gap-2"><DButton variant="outline" onClick={() => setOpen(false)}>Batal</DButton><DButton onClick={() => setOpen(false)}>Terapkan</DButton></div>}
+      >
+        {long ? Array.from({ length: 30 }, (_, i) => <p key={i} className="m-0 border-b border-(--color-border) py-3 text-sm">Opsi {i + 1}</p>) : <p className="m-0 text-sm text-(--color-text-muted)">Isi sheet. Naik dari bawah, menutup dengan Escape, ketuk latar, atau tombol tutup.</p>}
+      </DSheet>
+    </div>
+  );
+}
+
 function PhoneDemo() {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("+62");
@@ -1271,6 +1293,14 @@ function OverlayExamples() {
           </div>
         }
         code={`<DTooltip content="Helpful information" placement="top"><DButton>Hover me</DButton></DTooltip>`}
+      />
+      <DocSection
+        id="sheet"
+        title="DSheet"
+        apiName="SheetProps"
+        description="Bottom sheet modal di semua lebar layar: portal, kunci scroll, fokus masuk/kembali, Escape, latar, dan animasi keluar memakai fondasi yang sama dengan DDialog. Pakai DDialog untuk keputusan di tengah layar dan DDropdown untuk menu kecil di samping pemicunya. Handle hanya tampilan, sheet tidak bisa diseret."
+        preview={<SheetDemo />}
+        code={`<DSheet open={open} onClose={close} title="Filter" footer={<DButton onClick={apply}>Terapkan</DButton>}>\n  ...\n</DSheet>`}
       />
       <DocSection
         id="dialog"

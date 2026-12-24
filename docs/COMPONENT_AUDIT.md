@@ -75,7 +75,7 @@ Suggested branch: `feat/choice-groups`
 
 Add when at least two consuming products need them:
 
-- `DDrawer` / `DSheet` — non-modal/mobile navigation or contextual editing surface
+- `DDrawer` — non-modal navigation or contextual editing surface (the modal bottom sheet shipped as `DSheet`)
 - `DStepper` — multi-step forms/processes
 - `DTimeline` — audit/history/transaction activity
 - `DStat` — KPI/value display primitive
