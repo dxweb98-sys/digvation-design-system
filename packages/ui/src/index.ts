@@ -14,6 +14,7 @@ export { DConfirmDialog, type ConfirmDialogProps } from './confirm-dialog';
 export { DConnectionError, type ConnectionErrorProps } from './connection-error';
 export { DDatePicker, type DatePickerProps, type DatePickerVariant, type DatePickerMinuteStep } from './date-picker';
 export { DTimePicker, type TimePickerProps, type TimePickerVariant, type TimePickerMinuteStep } from './time-picker';
+export { DFilterBar, type FilterBarProps } from './filter-bar';
 export { DDateRangeFilter, type DateRangeFilterProps } from './date-range-filter';
 export { DDropdown, DropdownContext, useDropdown, useDropdownClose, type DropdownProps, type DropdownContextValue, type FloatingPlacement, type FloatingScrollBehavior } from './dropdown';
 export { DEmptyState } from './empty-state';

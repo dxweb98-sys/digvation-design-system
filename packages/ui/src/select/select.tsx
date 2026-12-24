@@ -17,40 +17,13 @@ import { cn } from "../cn";
 import { DDropdown, type FloatingScrollBehavior } from "../dropdown";
 import { useDLocalization } from "../localization";
 import { INPUT_SIZE_STYLES, type InputSize } from "../shared";
+import { sameValue } from "../internal/utils";
+import { ChevronDownIcon, XIcon } from "../internal/icons";
 
 export interface SelectOption {
   value: string | number;
   label: ReactNode;
   disabled?: boolean;
-}
-
-function ChevronDownIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={cn("size-3.5 transition-transform", open && "rotate-180")}
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
-function ClearIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-3.5"
-    >
-      <path d="m18 6-12 12M6 6l12 12" />
-    </svg>
-  );
 }
 
 export function selectOptionsFromChildren(children: ReactNode): SelectOption[] {
@@ -74,13 +47,6 @@ export function selectOptionsFromChildren(children: ReactNode): SelectOption[] {
       },
     ];
   });
-}
-
-function sameValue(
-  left: string | number | null | undefined,
-  right: string | number | null | undefined,
-) {
-  return String(left ?? "") === String(right ?? "");
 }
 
 export interface SelectProps extends Omit<
@@ -400,10 +366,10 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
                     onClick={clear}
                     className="cursor-pointer flex size-4 shrink-0 items-center justify-center self-center rounded-md hover:bg-(--color-surface-muted) text-(--color-text-muted) transition-colors"
                   >
-                    <ClearIcon />
+                    <XIcon className="size-3.5" />
                   </span>
                 ) : null}
-                {!disabled ? <ChevronDownIcon open={open} /> : null}
+                {!disabled ? <ChevronDownIcon className={cn("size-3.5 transition-transform", open && "rotate-180")} /> : null}
               </div>
             </div>
           )}
