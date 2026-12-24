@@ -6,7 +6,7 @@ on:
       access:
         description: npm package visibility for this publish
         required: true
-        default: restricted
+        default: public
         type: choice
         options:
           - restricted
@@ -62,7 +62,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           MANUAL_ACCESS: ${{ inputs.access }}
         run: |
-          ACCESS="restricted"
+          ACCESS="public"
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && -n "${MANUAL_ACCESS}" ]]; then
             ACCESS="${MANUAL_ACCESS}"
           fi

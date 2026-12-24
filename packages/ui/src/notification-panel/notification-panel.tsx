@@ -11,7 +11,7 @@ import {
   useIsMobileOverlay,
   usePresence,
 } from "../internal/overlay/use-overlay";
-import { lockDocumentScroll } from "../internal/scroll-lock";
+import { MobileDrawer } from "../internal/overlay/mobile-drawer";
 import { useDLocalization } from "../localization";
 
 export interface NotificationItem {
@@ -83,11 +83,6 @@ export function DNotificationPanel({
     scrollBehavior,
     onRequestClose: onClose,
   });
-
-  useEffect(() => {
-    if (!isMobile || !drawerMounted) return;
-    return lockDocumentScroll();
-  }, [drawerMounted, isMobile]);
 
   useEffect(() => {
     if (!open) return;
@@ -220,36 +215,17 @@ export function DNotificationPanel({
 
   return createPortal(
     isMobile ? (
-      <div
-        data-ds-component="notification-panel"
-        data-ds-surface="drawer"
-        data-state={open ? "open" : "closed"}
-        className="fixed inset-0 z-9999 flex items-end justify-center overflow-hidden"
+      <MobileDrawer
+        open={open}
+        onBackdropPress={onClose}
+        panelRef={floatingRef}
+        component="notification-panel"
+        panelComponent="notification-panel"
+        panelClassName={className}
+        panelProps={{ role: "dialog", "aria-label": resolvedTitle }}
       >
-        <div
-          aria-hidden="true"
-          data-state={open ? "open" : "closed"}
-          className="ds-overlay-backdrop absolute inset-0 bg-slate-950/45 backdrop-blur-[1px]"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) onClose();
-          }}
-        />
-        <div
-          ref={floatingRef}
-          role="dialog"
-          aria-label={resolvedTitle}
-          data-ds-component="notification-panel"
-          data-ds-surface="drawer"
-          data-state={open ? "open" : "closed"}
-          className={cn(
-            "ds-drawer-panel relative z-10 flex max-h-[min(88dvh,calc(100dvh-16px))] w-full flex-col overflow-hidden rounded-t-2xl border-t border-(--color-border) bg-(--color-surface) pb-[max(12px,env(safe-area-inset-bottom))] shadow-(--shadow-lg)",
-            className,
-          )}
-        >
-          <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-(--color-border)" />
-          {panelContent}
-        </div>
-      </div>
+        {panelContent}
+      </MobileDrawer>
     ) : (
       <div
         ref={floatingRef}

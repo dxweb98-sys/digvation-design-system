@@ -35,7 +35,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
 
 const EXIT_FALLBACK_MS = 400;
 
-function DialogRoot({
+export function DialogRoot({
   open,
   onClose,
   children,
@@ -148,6 +148,30 @@ function DialogRoot({
   );
 }
 
+/** Shared header of DDialog and DSheet: title, description and close button. */
+export function DialogHeader({ title, description, showClose, onClose }: { title?: ReactNode; description?: ReactNode; showClose: boolean; onClose: () => void }) {
+  const { t } = useDLocalization();
+  if (!(title || description || showClose)) return null;
+  return (
+    <div className="flex min-h-16 items-center justify-between gap-4 border-b border-[var(--color-border)] px-5 py-3 sm:px-5 sm:py-3">
+      <div className="min-w-0 flex-1">
+        {title ? <h3 className="m-0 break-words text-base font-semibold leading-6 text-[var(--color-text)]">{title}</h3> : null}
+        {description ? <p className="mb-0 mt-1 break-words text-xs leading-5 text-[var(--color-text-muted)]">{description}</p> : null}
+      </div>
+      {showClose ? (
+        <button
+          type="button"
+          aria-label={t('dialog.close')}
+          onClick={onClose}
+          className="grid size-10 shrink-0 appearance-none sm:size-8 place-items-center rounded-lg border-0 bg-transparent p-0 text-[var(--color-text-muted)] outline-none shadow-none transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text)] focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]/25"
+        >
+          <XIcon size={16} />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export interface DialogProps {
@@ -193,7 +217,6 @@ export function DDialog({
   ariaLabel,
   ariaLabelledBy,
 }: DialogProps) {
-  const { t } = useDLocalization();
   return (
     <DialogRoot
       open={open}
@@ -210,24 +233,7 @@ export function DDialog({
       )}
     >
       <div className="flex justify-center pb-1 pt-3 sm:hidden"><div className="h-1 w-10 rounded-full bg-[var(--color-border)]" /></div>
-      {(title || description || showClose) ? (
-        <div className="flex min-h-16 items-center justify-between gap-4 border-b border-[var(--color-border)] px-5 py-3 sm:px-5 sm:py-3">
-          <div className="min-w-0 flex-1">
-            {title ? <h3 className="m-0 break-words text-base font-semibold leading-6 text-[var(--color-text)]">{title}</h3> : null}
-            {description ? <p className="mb-0 mt-1 break-words text-xs leading-5 text-[var(--color-text-muted)]">{description}</p> : null}
-          </div>
-          {showClose ? (
-            <button
-              type="button"
-              aria-label={t('dialog.close')}
-              onClick={onClose}
-              className="grid size-10 shrink-0 appearance-none sm:size-8 place-items-center rounded-lg border-0 bg-transparent p-0 text-[var(--color-text-muted)] outline-none shadow-none transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text)] focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]/25"
-            >
-              <XIcon size={16} />
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      <DialogHeader title={title} description={description} showClose={showClose} onClose={onClose} />
       <div className={cn('flex-1 overflow-y-auto', !noPadding && 'px-5 pt-4 sm:px-5', !noPadding && (footer ? 'pb-4' : 'pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4'))}>{children}</div>
       {footer ? <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-muted)]/30 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:rounded-b-[var(--radius-panel)] sm:pb-3">{footer}</div> : null}
     </DialogRoot>

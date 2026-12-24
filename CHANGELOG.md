@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## 2.3.0 - 2026-12-24
+
+### Added
+- `DNumberStepper`: quantity input with − and + buttons on `DDecimalInput` (string value, min/max, step, integer, arrow keys, press-and-hold repeat, 44 px touch targets). Built without a FigCraft reference: the master has no stepper component yet (DIG-305).
+- `DSheet`: modal bottom sheet with title, description, scrollable body, sticky footer with safe-area padding and optional handle. Shares its root with `DDialog` (portal, scroll lock, focus trap and restore, Escape, backdrop, exit animation), which now also shares one `DialogHeader` (DIG-56).
+- `useDInfiniteScroll`: load-more-on-scroll hook on the native IntersectionObserver (`enabled`, `onLoadMore`, `root`, `rootMargin`, `threshold`), with a duplicate-trigger guard and no-op fallback where the observer is missing (DIG-58).
+
+### Changed
+- `DDataTable` toolbar on phones: search and the filter button take a full row and header actions move to the row below, instead of squeezing search to about 80 px. From `sm` up the single-row layout is unchanged.
+- `DDropdown`, `DNotificationPanel` and the `DDatePicker` time list now share one internal `MobileDrawer` on phones instead of three copies of the same markup, motion, safe-area padding and scroll lock. Behavior is unchanged except that pressing the backdrop calls `onClose` / `onOpenChange` once instead of twice (DIG-57).
+
 ## 2.2.0 - 2026-12-24
 
 ### Added

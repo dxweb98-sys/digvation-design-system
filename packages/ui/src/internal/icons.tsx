@@ -11,6 +11,8 @@ import {
   Clock,
   ListFilter,
   Ellipsis,
+  Minus,
+  Plus,
   Search,
   X,
   type LucideProps,
@@ -52,6 +54,12 @@ export function MoreHorizontalIcon({ size = 18, ...props }: IconProps) {
 }
 export function XIcon({ size = 18, ...props }: IconProps) {
   return <X size={size} aria-hidden {...props} />;
+}
+export function PlusIcon({ size = 16, ...props }: IconProps) {
+  return <Plus size={size} aria-hidden {...props} />;
+}
+export function MinusIcon({ size = 16, ...props }: IconProps) {
+  return <Minus size={size} aria-hidden {...props} />;
 }
 export function CheckIcon({ size = 16, ...props }: IconProps) {
   return <Check size={size} aria-hidden {...props} />;

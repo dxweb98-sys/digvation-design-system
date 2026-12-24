@@ -33,7 +33,9 @@ import {
   DConfirmDialog,
   DConnectionError,
   DCurrencyInput,
+  DNumberStepper,
   DPhoneInput,
+  useDInfiniteScroll,
   PHONE_COUNTRIES,
   DDataTable,
   DDatePicker,
@@ -53,6 +55,7 @@ import {
   DFilterChip,
   DDecimalInput,
   DDialog,
+  DSheet,
   DDropdown,
   DEmptyState,
   DExportButton,
@@ -151,6 +154,8 @@ const navItems: NavItem[] = [
   { id: "chart-bar-list", label: "DBarList", group: "Display" },
   { id: "dashboard-cards", label: "Kartu dasbor", group: "Display" },
   { id: "progress-loading", label: "DProgress / Loading", group: "Feedback" },
+  { id: "infinite-scroll", label: "useDInfiniteScroll", group: "Display" },
+  { id: "number-stepper", label: "DNumberStepper", group: "Forms" },
   { id: "skeleton", label: "DSkeleton", group: "Feedback" },
   { id: "card", label: "DCard", group: "Display" },
   { id: "avatar", label: "DAvatar", group: "Display" },
@@ -163,6 +168,7 @@ const navItems: NavItem[] = [
   { id: "dropdown", label: "DDropdown", group: "Overlay" },
   { id: "tooltip", label: "DTooltip", group: "Overlay" },
   { id: "dialog", label: "DDialog", group: "Overlay" },
+  { id: "sheet", label: "DSheet", group: "Overlay" },
   { id: "notification", label: "DNotificationPanel", group: "Overlay" },
   { id: "export", label: "DExportButton", group: "Actions" },
   { id: "utilities", label: "DSeparator / DSpinner", group: "Display" },
@@ -791,6 +797,73 @@ function PeriodFilterDemo() {
   );
 }
 
+function InfiniteScrollDemo() {
+  const [count, setCount] = useState(12);
+  const [loading, setLoading] = useState(false);
+  const [auto, setAuto] = useState(true);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const done = count >= 48;
+  const loadMore = () => {
+    setLoading(true);
+    window.setTimeout(() => {
+      setCount((c) => Math.min(48, c + 12));
+      setLoading(false);
+    }, 600);
+  };
+  const { sentinelRef } = useDInfiniteScroll({ enabled: auto && !loading && !done, onLoadMore: loadMore, root: rootRef, rootMargin: "80px 0px" });
+  return (
+    <div className="stack">
+      <div className="row-wrap">
+        <DToggle checked={auto} onChange={setAuto} label="Muat otomatis saat mendekati akhir" />
+        <span className="text-xs text-(--color-text-muted)">{count} dari 48 baris</span>
+      </div>
+      <div ref={rootRef} tabIndex={0} aria-label="Daftar dengan muat lanjutan" className="max-h-64 max-w-sm overflow-y-auto rounded-xl border border-(--color-border)">
+        <ul className="m-0 list-none p-0">
+          {Array.from({ length: count }, (_, i) => (
+            <li key={i} className="border-b border-(--color-border) px-4 py-3 text-sm last:border-b-0">Baris {i + 1}</li>
+          ))}
+        </ul>
+        <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+        <div className="flex justify-center p-3" role="status" aria-live="polite">
+          {done ? <span className="text-xs text-(--color-text-muted)">Semua baris sudah ditampilkan</span> : loading ? <span className="text-xs text-(--color-text-muted)">Memuat…</span> : auto ? null : <DButton size="sm" variant="outline" onClick={loadMore}>Muat lebih banyak</DButton>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SheetDemo() {
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  return (
+    <div className="row-wrap">
+      <DButton onClick={() => { setLong(false); setOpen(true); }}>Buka sheet</DButton>
+      <DButton variant="outline" onClick={() => { setLong(true); setOpen(true); }}>Sheet dengan isi panjang</DButton>
+      <DSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Filter transaksi"
+        description="Pilih rentang dan status."
+        footer={<div className="flex justify-end gap-2"><DButton variant="outline" onClick={() => setOpen(false)}>Batal</DButton><DButton onClick={() => setOpen(false)}>Terapkan</DButton></div>}
+      >
+        {long ? Array.from({ length: 30 }, (_, i) => <p key={i} className="m-0 border-b border-(--color-border) py-3 text-sm">Opsi {i + 1}</p>) : <p className="m-0 text-sm text-(--color-text-muted)">Isi sheet. Naik dari bawah, menutup dengan Escape, ketuk latar, atau tombol tutup.</p>}
+      </DSheet>
+    </div>
+  );
+}
+
+function StepperDemo() {
+  const [qty, setQty] = useState("1");
+  const [weight, setWeight] = useState("0.5");
+  return (
+    <div className="row-wrap items-start">
+      <DNumberStepper label="Jumlah" aria-label="Jumlah" value={qty} onValueChange={setQty} integer min={1} max={10} />
+      <DNumberStepper label="Berat (kg)" aria-label="Berat" value={weight} onValueChange={setWeight} step={0.25} />
+      <DNumberStepper label="Nonaktif" aria-label="Nonaktif" value="3" onValueChange={() => {}} disabled />
+    </div>
+  );
+}
+
 function PhoneDemo() {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("+62");
@@ -1236,6 +1309,14 @@ function OverlayExamples() {
         code={`<DTooltip content="Helpful information" placement="top"><DButton>Hover me</DButton></DTooltip>`}
       />
       <DocSection
+        id="sheet"
+        title="DSheet"
+        apiName="SheetProps"
+        description="Bottom sheet modal di semua lebar layar: portal, kunci scroll, fokus masuk/kembali, Escape, latar, dan animasi keluar memakai fondasi yang sama dengan DDialog. Pakai DDialog untuk keputusan di tengah layar dan DDropdown untuk menu kecil di samping pemicunya. Handle hanya tampilan, sheet tidak bisa diseret."
+        preview={<SheetDemo />}
+        code={`<DSheet open={open} onClose={close} title="Filter" footer={<DButton onClick={apply}>Terapkan</DButton>}>\n  ...\n</DSheet>`}
+      />
+      <DocSection
         id="dialog"
         title="DDialog & DConfirmDialog"
         apiName="DialogProps"
@@ -1450,6 +1531,21 @@ function DisplayExamples() {
           </div>
         }
         code={`<DBadge variant="success" tone="soft" dot>Aktif</DBadge>\n<DBadge variant="success" dot>Active</DBadge>\n<DAlert variant="success" title="Saved">Updated.</DAlert>`}
+      />
+      <DocSection
+        id="number-stepper"
+        title="DNumberStepper"
+        apiName="NumberStepperProps"
+        description="Input jumlah dengan tombol − dan +, dibangun di atas DDecimalInput. Nilai tetap string desimal. Mengetik, panah atas/bawah, dan tahan tombol (ulang otomatis) semuanya melangkah. Tombol nonaktif di batas min/max, area sentuh 44 px."
+        preview={<StepperDemo />}
+        code={`<DNumberStepper aria-label="Jumlah" value={qty} onValueChange={setQty} integer min={1} max={10} />`}
+      />
+      <DocSection
+        id="infinite-scroll"
+        title="useDInfiniteScroll"
+        description="Hook untuk muat lanjutan saat sentinel mendekati akhir daftar (IntersectionObserver bawaan browser). Data dan paginasi tetap milik consumer."
+        preview={<InfiniteScrollDemo />}
+        code={`const { sentinelRef } = useDInfiniteScroll({\n  enabled: hasNextPage && !isFetchingNextPage,\n  onLoadMore: fetchNextPage,\n  root: scrollRef, // opsional, default viewport\n  rootMargin: "200px 0px",\n});\n\n{items.map(...)}\n<div ref={sentinelRef} aria-hidden="true" />\n// Sediakan juga tombol "Muat lebih banyak" sebagai cadangan manual.`}
       />
       <DocSection
         id="progress-loading"

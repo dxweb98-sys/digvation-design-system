@@ -330,8 +330,8 @@ export function DDataTable<T>({
     >
       {searchable || headerActions || filters ? (
         <div className="space-y-4 border-b border-(--color-border) px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
+            <div className="flex min-w-0 basis-full items-center gap-2 sm:basis-0 sm:flex-1">
               {searchable ? (
                 <DSearchInput
                   value={searchValue}
@@ -360,7 +360,7 @@ export function DDataTable<T>({
               ) : null}
             </div>
             {headerActions ? (
-              <div className="flex shrink-0 items-center justify-end gap-2 max-w-[60%] sm:max-w-none">
+              <div className="flex shrink-0 items-center justify-end gap-2 max-sm:w-full">
                 {headerActions}
               </div>
             ) : null}

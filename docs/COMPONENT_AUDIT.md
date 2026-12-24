@@ -75,7 +75,7 @@ Suggested branch: `feat/choice-groups`
 
 Add when at least two consuming products need them:
 
-- `DDrawer` / `DSheet` — non-modal/mobile navigation or contextual editing surface
+- `DDrawer` — non-modal navigation or contextual editing surface (the modal bottom sheet shipped as `DSheet`)
 - `DStepper` — multi-step forms/processes
 - `DTimeline` — audit/history/transaction activity
 - `DStat` — KPI/value display primitive
@@ -86,7 +86,7 @@ Add when at least two consuming products need them:
 
 - generic `DContextMenu`
 - separate `DModal` that merely duplicates `DDialog`
-- `DInfiniteScroll` component instead of a small behavior hook when needed
+- `DInfiniteScroll` container component (the behavior ships as the `useDInfiniteScroll` hook; keep it a hook)
 - app-specific tables/cards/status components
 
 The package should grow because reusable behavior exists, not because a component appears on a generic UI-library checklist.
