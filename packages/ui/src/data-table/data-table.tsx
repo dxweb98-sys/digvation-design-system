@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "../cn";
 import {
@@ -75,6 +75,8 @@ export interface DataTableProps<T> {
   searchValue?: string;
   onSearchChange?: (query: string) => void;
   headerActions?: ReactNode;
+  /** Rows fade in one after another (first 8 only) when the data appears. */
+  animate?: boolean;
   filters?: ReactNode;
 }
 
@@ -190,7 +192,7 @@ function PageSizeSelect({
           <ChevronDownIcon
             size={14}
             className={cn(
-              "absolute right-1.5 transition-transform duration-150",
+              "absolute right-1.5 transition-transform duration-(--motion-duration-fast)",
               open && "rotate-180",
             )}
           />
@@ -284,6 +286,7 @@ export function DDataTable<T>({
   searchValue = "",
   onSearchChange,
   headerActions,
+  animate = false,
   filters,
 }: DataTableProps<T>) {
   const { locale, t } = useDLocalization();
@@ -327,8 +330,8 @@ export function DDataTable<T>({
     >
       {searchable || headerActions || filters ? (
         <div className="space-y-4 border-b border-(--color-border) px-4 py-3">
-          <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap sm:justify-between">
-            <div className="flex min-w-0 flex-1 basis-48 items-center gap-2">
+          <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               {searchable ? (
                 <DSearchInput
                   value={searchValue}
@@ -337,6 +340,7 @@ export function DDataTable<T>({
                   debounceMs={500}
                   align="left"
                   expandedWidth="260px"
+                  className="min-w-0 flex-1 sm:flex-none"
                 />
               ) : null}
               {filters ? (
@@ -345,7 +349,7 @@ export function DDataTable<T>({
                   aria-label={t("dataTable.toggleFilters")}
                   onClick={() => setShowFilters((value) => !value)}
                   className={cn(
-                    "inline-flex h-9 w-11 appearance-none items-center justify-center rounded-xl border text-sm shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
+                    "inline-flex h-9 w-11 shrink-0 appearance-none items-center justify-center rounded-xl border text-sm shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
                     showFilters
                       ? "border-(--color-brand) bg-(--color-brand) text-(--color-brand-foreground)"
                       : "border-(--color-border) bg-(--color-background) text-(--color-text-muted) hover:bg-(--color-surface-muted)",
@@ -356,7 +360,7 @@ export function DDataTable<T>({
               ) : null}
             </div>
             {headerActions ? (
-              <div className="flex shrink-0 items-center justify-end gap-2">
+              <div className="flex shrink-0 items-center justify-end gap-2 max-w-[60%] sm:max-w-none">
                 {headerActions}
               </div>
             ) : null}
@@ -366,12 +370,12 @@ export function DDataTable<T>({
       {filters ? (
         <div
           className={cn(
-            "grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none",
+            "grid transition-[grid-template-rows,opacity] duration-(--motion-duration-slow) motion-reduce:transition-none",
             showFilters ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
         >
           <div className="min-h-0 overflow-hidden">
-            <div className="flex flex-wrap items-center gap-2 border-b border-(--color-border) px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-(--color-border) px-4 py-3 [&>[data-ds-component=filter-bar]]:w-full">
               {filters}
             </div>
           </div>
@@ -395,7 +399,9 @@ export function DDataTable<T>({
             <div
               key={getKey(row, index)}
               onClick={() => onRowClick?.(row)}
+              style={animate ? ({ "--i": index } as CSSProperties) : undefined}
               className={cn(
+                animate && "ds-row-in",
                 "p-4",
                 onRowClick &&
                   "cursor-pointer active:bg-(--color-surface-muted)/30",
@@ -509,7 +515,9 @@ export function DDataTable<T>({
                   <tr
                     key={getKey(row, rowIndex)}
                     onClick={() => onRowClick?.(row)}
+                    style={animate ? ({ "--i": rowIndex } as CSSProperties) : undefined}
                     className={cn(
+                      animate && "ds-row-in",
                       "border-b border-(--color-border)/60 last:border-0 hover:bg-(--color-surface-muted)/35",
                       onRowClick && "cursor-pointer",
                     )}

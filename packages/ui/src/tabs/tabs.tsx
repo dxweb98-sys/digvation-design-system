@@ -118,7 +118,7 @@ export function DTabsTrigger({
       disabled={disabled}
       onClick={() => ctx.setValue(value)}
       className={cn(
-        "appearance-none rounded-lg border-0 bg-transparent px-3 py-1.5 text-sm font-medium outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
+        "appearance-none rounded-lg border-0 bg-transparent px-3 py-1.5 text-sm font-medium outline-none transition-all duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
         active
           ? "bg-(--color-surface) text-(--color-text) shadow-sm"
           : "text-(--color-text-muted) hover:text-(--color-text)",

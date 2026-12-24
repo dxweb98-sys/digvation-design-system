@@ -33,7 +33,7 @@ export function getPaginationItems(
 }
 
 const pageButtonBase =
-  "cursor-pointer grid size-9 appearance-none place-items-center rounded-lg text-sm font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]/25 disabled:cursor-not-allowed disabled:opacity-40";
+  "cursor-pointer grid size-9 appearance-none place-items-center rounded-lg text-sm font-medium outline-none transition-colors duration-(--motion-duration-fast) focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]/25 disabled:cursor-not-allowed disabled:opacity-40";
 
 export function DPagination({
   page,

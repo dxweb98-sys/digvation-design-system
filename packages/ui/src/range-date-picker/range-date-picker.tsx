@@ -53,6 +53,8 @@ export interface RangeDatePickerProps {
   disallowDisabledInRange?: boolean;
   /** Clicking a month header opens a month and year selector. Default true. */
   showMonthYearPicker?: boolean;
+  /** Adds an "Atur ulang" button in the calendar footer. The consumer decides what a reset means (e.g. back to its default period). */
+  onReset?: () => void;
 }
 
 const formatDate = (date: Date) =>
@@ -87,6 +89,8 @@ const getEndOfYear = (date: Date) => new Date(date.getFullYear(), 11, 31);
 type QuickRangeType =
   | "today"
   | "yesterday"
+  | "last_7_days"
+  | "last_30_days"
   | "this_week"
   | "last_week"
   | "this_month"
@@ -97,6 +101,8 @@ type QuickRangeType =
 const QUICK_RANGE_TYPES: QuickRangeType[] = [
   "today",
   "yesterday",
+  "last_7_days",
+  "last_30_days",
   "this_week",
   "last_week",
   "this_month",
@@ -108,6 +114,8 @@ const QUICK_RANGE_TYPES: QuickRangeType[] = [
 const QUICK_RANGE_KEYS: Record<QuickRangeType, string> = {
   today: "rangeDatePicker.today",
   yesterday: "rangeDatePicker.yesterday",
+  last_7_days: "rangeDatePicker.last7Days",
+  last_30_days: "rangeDatePicker.last30Days",
   this_week: "rangeDatePicker.thisWeek",
   last_week: "rangeDatePicker.lastWeek",
   this_month: "rangeDatePicker.thisMonth",
@@ -127,6 +135,11 @@ function quickRange(type: QuickRangeType): {
     const date = new Date(now);
     date.setDate(date.getDate() - 1);
     return { start: date, end: new Date(date) };
+  }
+  if (type === "last_7_days" || type === "last_30_days") {
+    const start = new Date(now);
+    start.setDate(start.getDate() - (type === "last_7_days" ? 6 : 29));
+    return { start, end: now };
   }
   if (type === "this_week")
     return { start: getStartOfWeek(now), end: getEndOfWeek(now) };
@@ -187,10 +200,11 @@ function RangeDropdownContent({
   isDateDisabled,
   disallowDisabledInRange = false,
   showMonthYearPicker = true,
+  onReset,
 }: {
   value?: DateRangeValue;
   onChange?: (value: DateRangeValue) => void;
-} & RangeLimits & { showMonthYearPicker?: boolean }) {
+} & RangeLimits & { showMonthYearPicker?: boolean; onReset?: () => void }) {
   const limits: RangeLimits = {
     minDate,
     maxDate,
@@ -424,7 +438,7 @@ function RangeDropdownContent({
 
   const summary =
     tempStart && tempEnd
-      ? `${formatDate(tempStart)} — ${formatDate(tempEnd)}`
+      ? `${formatDate(tempStart)} - ${formatDate(tempEnd)}`
       : quickType === "all_time"
         ? t("rangeDatePicker.summaryAllTime")
         : t("rangeDatePicker.summarySelect");
@@ -468,6 +482,18 @@ function RangeDropdownContent({
           {summary}
         </div>
         <div className="flex shrink-0 items-center justify-end gap-2">
+          {onReset ? (
+            <button
+              type="button"
+              onClick={() => {
+                onReset();
+                close?.();
+              }}
+              className="cursor-pointer h-8 rounded-lg px-3 text-xs font-medium text-(--color-brand) hover:bg-(--color-brand)/8"
+            >
+              {t("rangeDatePicker.reset")}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => {
@@ -510,6 +536,7 @@ export function DRangeDatePicker({
   isDateDisabled,
   disallowDisabledInRange = false,
   showMonthYearPicker = true,
+  onReset,
 }: RangeDatePickerProps) {
   const id = useId();
   const { locale, t } = useDLocalization();
@@ -558,6 +585,7 @@ export function DRangeDatePicker({
       ) : null}
 
       <DDropdown
+        className="max-w-full"
         placement="bottom-end"
         contentRole="dialog"
         contentPadding={false}
@@ -628,6 +656,7 @@ export function DRangeDatePicker({
           isDateDisabled={isDateDisabled}
           disallowDisabledInRange={disallowDisabledInRange}
           showMonthYearPicker={showMonthYearPicker}
+          onReset={onReset}
         />
       </DDropdown>
 

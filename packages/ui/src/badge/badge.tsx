@@ -34,7 +34,7 @@ export function DBadge({ className, variant = 'default', tone = 'tint', dot = fa
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full text-xs font-medium',
-        soft ? cn(soft.surface, dot ? 'py-1 pl-2 pr-2.5' : 'px-2.5 py-1') : cn('px-2.5 py-0.5', variantClasses[variant]),
+        soft ? cn(soft.surface, 'leading-[15px]', dot ? 'py-1 pl-2 pr-2.5' : 'px-2.5 py-1') : cn('px-2.5 py-0.5', variantClasses[variant]),
         className,
       )}
       data-tone={soft ? 'soft' : undefined}

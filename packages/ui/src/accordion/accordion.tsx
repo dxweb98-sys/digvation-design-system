@@ -128,13 +128,13 @@ export function DAccordionItem({
         aria-expanded={open}
         aria-controls={contentId}
         onClick={() => context.toggle(value)}
-        className="group flex w-full appearance-none items-center justify-between gap-4 border-0 bg-transparent py-3 text-left text-sm font-medium text-(--color-text) outline-none transition-colors duration-150 hover:text-(--color-brand) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 disabled:cursor-not-allowed disabled:opacity-40"
+        className="group flex w-full appearance-none items-center justify-between gap-4 border-0 bg-transparent py-3 text-left text-sm font-medium text-(--color-text) outline-none transition-colors duration-(--motion-duration-fast) hover:text-(--color-brand) focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <span>{title}</span>
         <ChevronDownIcon
           size={17}
           className={cn(
-            "shrink-0 text-(--color-text-muted) transition-transform duration-200 ease-out group-hover:text-current",
+            "shrink-0 text-(--color-text-muted) transition-transform duration-(--motion-duration-base) ease-(--motion-ease-out) group-hover:text-current",
             open && "rotate-180",
           )}
         />
@@ -145,7 +145,7 @@ export function DAccordionItem({
         aria-labelledby={triggerId}
         aria-hidden={!open}
         className={cn(
-          "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
+          "grid transition-[grid-template-rows,opacity] duration-(--motion-duration-base) ease-(--motion-ease-out) motion-reduce:transition-none",
           open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
       >

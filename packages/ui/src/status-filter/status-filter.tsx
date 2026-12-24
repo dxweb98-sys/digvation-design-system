@@ -21,7 +21,7 @@ export function DStatusFilter({ label, options, value, onChange, allLabel }: Sta
   const { t } = useDLocalization();
   const resolvedAllLabel = allLabel ?? t('statusFilter.all');
   const button = (active: boolean) => cn(
-    'rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium transition-all duration-150',
+    'rounded-[var(--radius-control)] px-3 py-1.5 text-xs font-medium transition-all duration-(--motion-duration-fast)',
     active
       ? 'bg-[var(--color-brand)] text-[var(--color-brand-foreground)] shadow-[var(--shadow-sm)]'
       : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text)]',

@@ -29,7 +29,7 @@ export function DProgress({ value, label, className, ...props }: ProgressProps) 
     >
       <span
         className={cn(
-          'block h-full rounded-full bg-[var(--color-brand)] transition-[width] duration-200',
+          'block h-full rounded-full bg-[var(--color-brand)] transition-[width] duration-(--motion-duration-base)',
           isIndeterminate && 'w-2/5 animate-[boot-progress_1.2s_ease-in-out_infinite]',
         )}
         style={isIndeterminate ? undefined : { width: `${percentage}%` }}

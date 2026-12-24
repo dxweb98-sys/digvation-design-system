@@ -11,6 +11,8 @@ import {
   type ChartCompare,
   type ChartGranularity,
   DDonutChart,
+  DGaugeChart,
+  DNumberTicker,
   DLineChart,
   DStatCard,
   DStatCardGroup,
@@ -31,9 +33,24 @@ import {
   DConfirmDialog,
   DConnectionError,
   DCurrencyInput,
+  DPhoneInput,
+  PHONE_COUNTRIES,
   DDataTable,
   DDatePicker,
   DFilterBar,
+  DChartKey,
+  DChartCompare,
+  CHART_COMPARE_OPTIONS,
+  DCardLink,
+  DListRow,
+  DCardList,
+  DFindingList,
+  DAskBox,
+  DAnswerPanel,
+  DChartDataTable,
+  DPillGroup,
+  DFilterButton,
+  DFilterChip,
   DDecimalInput,
   DDialog,
   DDropdown,
@@ -104,6 +121,7 @@ const navItems: NavItem[] = [
   { id: "localization", label: "Localization", group: "Guide" },
   { id: "button", label: "DButton", group: "Actions" },
   { id: "input", label: "DInput", group: "Forms" },
+  { id: "phone-input", label: "DPhoneInput", group: "Forms" },
   { id: "textarea", label: "DTextarea", group: "Forms" },
   { id: "select", label: "DSelect", group: "Forms" },
   { id: "autocomplete", label: "DAutocomplete", group: "Forms" },
@@ -118,6 +136,7 @@ const navItems: NavItem[] = [
   { id: "time-picker", label: "DTimePicker", group: "Forms" },
   { id: "range-date-picker", label: "DRangeDatePicker", group: "Forms" },
   { id: "filters", label: "Filters", group: "Forms" },
+  { id: "period-filter", label: "Period filter", group: "Forms" },
   {
     id: "badge-alert-note",
     label: "DBadge / DAlert / DInfoNote",
@@ -126,8 +145,11 @@ const navItems: NavItem[] = [
   { id: "toast", label: "Toast", group: "Feedback" },
   { id: "stat-card", label: "DStatCard", group: "Display" },
   { id: "chart-donut", label: "DDonutChart", group: "Display" },
+  { id: "number-ticker", label: "DNumberTicker", group: "Display" },
+  { id: "chart-gauge", label: "DGaugeChart", group: "Display" },
   { id: "chart-line", label: "DLineChart", group: "Display" },
   { id: "chart-bar-list", label: "DBarList", group: "Display" },
+  { id: "dashboard-cards", label: "Kartu dasbor", group: "Display" },
   { id: "progress-loading", label: "DProgress / Loading", group: "Feedback" },
   { id: "skeleton", label: "DSkeleton", group: "Feedback" },
   { id: "card", label: "DCard", group: "Display" },
@@ -678,7 +700,7 @@ function FormExamples() {
         id="filters"
         title="Filter bar"
         apiName="FilterBarProps"
-        description="Wadah layout saja untuk filter di header page atau slot filters DDataTable. Isinya kontrol D* milik consumer."
+        description="Wadah layout saja untuk filter di header page atau slot filters DDataTable. Isinya kontrol D* milik consumer. Mobile menumpuk penuh, tablet 2 kolom, desktop sebaris."
         preview={
           <DFilterBar aria-label="Filters">
             <DSelect
@@ -702,6 +724,14 @@ function FormExamples() {
         }
         code={`<DFilterBar aria-label="Filters">\n  <DSelect label="Category" options={options} value={category} onChange={setCategory} />\n  <DRangeDatePicker label="Period" value={range} onChange={setRange} />\n</DFilterBar>`}
       />
+      <DocSection
+        id="period-filter"
+        title="Period filter"
+        apiName="FilterButtonProps"
+        description="DFilterButton membuka popover lewat DDropdown, DPillGroup untuk pilihan tunggal, DFilterChip untuk filter yang sedang aktif. DRangeDatePicker punya rentang 7 dan 30 hari terakhir dan, lewat onReset, tombol Atur ulang di footer kalender. Chip dan Atur ulang hanya muncul saat filter bukan bawaan. Semantik tanggal dan pembanding tetap milik consumer."
+        preview={<PeriodFilterDemo />}
+        code={`<DDropdown contentRole="dialog" trigger={() => <DFilterButton label="Filter" active={!!compare} />}>\n  <DPillGroup aria-label="Periode" options={periods} value={period} onChange={setPeriod} />\n</DDropdown>\n{compare ? <DFilterChip label="Bandingkan" value="Tahun lalu" onRemove={() => setCompare(null)} /> : null}\n<DLineChart aria-label="Tren" series={series} compareLabel="Periode sebelumnya" />`}
+      />
     </>
   );
 }
@@ -710,8 +740,8 @@ const IDR = { currency: "IDR", locale: "id-ID" } as const;
 const compactIdr = (n: number) => formatCompactCurrency(n, IDR);
 const fullIdr = (n: number) => formatFullCurrency(n, IDR);
 const DAYS = ["24 Nov", "27 Nov", "1 Des", "5 Des", "9 Des", "14 Des", "19 Des", "23 Des"];
-const NOW = [420000, 610000, 540000, 880000, 1010000, 1240000, 960000, 1180000];
-const PREV = [380000, 450000, 610000, 520000, 700000, 650000, 790000, 840000];
+const NOW = [180000, 0, 950000, 310000, 0, 1240000, 420000, 280000];
+const PREV = [395000, 570000, 475000, 760000, 255000, 650000, 330000, 535000];
 
 type PreviewMode = "data" | "loading" | "empty" | "error";
 
@@ -735,39 +765,217 @@ function StateDemo({ children }: { children: (mode: PreviewMode) => ReactNode })
 const GRANULARITY_PERIOD: Record<ChartGranularity, string> = { day: "Per hari", week: "Per minggu", month: "Per bulan" };
 
 /** Trend card: tabs in the header, comparison chip in the legend row under the chart. */
+function PeriodFilterDemo() {
+  const [period, setPeriod] = useState("30d");
+  const [compare, setCompare] = useState<string | null>("Tahun lalu");
+  const periods = [
+    { value: "today", label: "Hari ini" },
+    { value: "7d", label: "7 hari terakhir" },
+    { value: "30d", label: "30 hari terakhir" },
+    { value: "month", label: "Bulan ini" },
+    { value: "lastMonth", label: "Bulan lalu" },
+    { value: "year", label: "Tahun ini" },
+  ];
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <DDropdown contentRole="dialog" minWidth={280} trigger={() => <DFilterButton label={periods.find((p) => p.value === period)?.label} active={period !== "30d" || !!compare} />}>
+        <div className="flex flex-col gap-3 p-3">
+          <DPillGroup aria-label="Periode" options={periods} value={period} onChange={setPeriod} />
+          <DButton variant="outline" onClick={() => setCompare(compare ? null : "Tahun lalu")}>{compare ? "Hapus pembanding" : "Bandingkan tahun lalu"}</DButton>
+        </div>
+      </DDropdown>
+            {period !== "30d" || compare ? <DFilterChip label="Periode" value={periods.find((p) => p.value === period)?.label} /> : null}
+      {compare ? <DFilterChip label="Bandingkan" value={compare} onRemove={() => setCompare(null)} /> : null}
+      {period !== "30d" || compare ? <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-xs font-medium text-(--color-brand)" onClick={() => { setPeriod("30d"); setCompare(null); }}>Atur ulang</button> : null}
+    </div>
+  );
+}
+
+function PhoneDemo() {
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("+62");
+  return (
+    <div className="grid max-w-sm gap-4">
+      <DPhoneInput label="Nomor telepon" value={phone} onValueChange={setPhone} countryCode={code} onCountryCodeChange={setCode} hint="Ketik atau tempel 0811..., +62811... atau 62 811-..." />
+      <DPhoneInput label="Hanya Indonesia" value={phone} onValueChange={setPhone} countries={PHONE_COUNTRIES.slice(0, 1)} />
+      <DPhoneInput size="sm" label="Ukuran kecil" value={phone} onValueChange={setPhone} />
+      <DPhoneInput label="Dengan error" value="" onValueChange={() => {}} error="Nomor wajib diisi" />
+      <DPhoneInput label="Nonaktif" value="81122334455" onValueChange={() => {}} disabled />
+      <p className="m-0 text-xs text-(--color-text-muted)">Nilai consumer: <code>{code} + {phone || "(kosong)"}</code></p>
+    </div>
+  );
+}
+
+function TickerDemo() {
+  const [value, setValue] = useState(3402150);
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <DStatCard className="max-w-xs" label="Pendapatan" value={value} formatValue={fullIdr} />
+      <DButton onClick={() => setValue(Math.round(500000 + Math.random() * 5000000))}>Ubah nilai</DButton>
+      <DGaugeChart aria-label="Penyelesaian" size={160} value={value % 100} animate />
+    </div>
+  );
+}
+
+function DailyDataDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const diff = (up: boolean, text: string) => ({ text, tone: up ? ("positive" as const) : ("negative" as const) });
+  const rows = [
+    { id: "14", date: "Sabtu, 14 Des", revenue: "Rp 1.320.000", count: "64", prev: "Rp 640.000", diff: diff(true, "106%") },
+    { id: "13", date: "Jumat, 13 Des", revenue: "Rp 910.000", count: "48", prev: "Rp 720.000", diff: diff(true, "26%") },
+    { id: "11", date: "Rabu, 11 Des", revenue: "Rp 690.000", count: "37", prev: "Rp 560.000", diff: diff(true, "23%") },
+    { id: "10", date: "Selasa, 10 Des", revenue: "Rp 450.000", count: "26", prev: "Rp 590.000", diff: diff(false, "24%") },
+  ];
+  return (
+    <DDialog
+      open={open}
+      onClose={onClose}
+      size="lg"
+      title="Data per hari"
+      description="24 Nov – 23 Des 2026 · dibanding 25 Okt – 23 Nov"
+      footer={<div className="row-wrap right"><DButton variant="outline" onClick={onClose}>Tutup</DButton></div>}
+    >
+      <DChartDataTable
+        aria-label="Data per hari"
+        columns={[
+          { id: "date", label: "Tanggal", width: 150 },
+          { id: "revenue", label: "Pendapatan", width: 120 },
+          { id: "count", label: "Transaksi", width: 90 },
+          { id: "prev", label: "Periode sebelumnya", width: 140 },
+          { id: "diff", label: "Selisih" },
+        ]}
+        rows={rows.map(({ id, prev, ...cells }) => ({ id, cells: { ...cells, prev: { text: prev, tone: "muted" as const } } }))}
+      />
+    </DDialog>
+  );
+}
+
 function TrendCardDemo({ mode }: { mode: "data" | "loading" | "empty" | "error" }) {
   const [granularity, setGranularity] = useState<ChartGranularity>("day");
+  const [showData, setShowData] = useState(false);
   const [compare, setCompare] = useState<ChartCompare>("previous_period");
-  const previous = compare === "previous_year" ? PREV.map((v) => Math.round(v * 0.8)) : PREV;
-  const compareLabel = compare === "previous_year" ? "Tahun lalu" : "Periode lalu";
+  const stat = (label: string, value: number, note: string) => (
+    <div className="flex flex-col gap-1"><span className="text-xs leading-[15px] text-(--color-text-muted)">{label}</span><span className="text-xl font-semibold leading-6 text-(--color-text)"><DNumberTicker value={value} format={fullIdr} /></span><span className="text-xs leading-[15px] text-(--color-text-muted)">{note}</span></div>
+  );
   return (
     <DChartFrame
+      className="w-full max-w-[660px]"
+      action={<DCardLink href="#chart-line">Lihat semua</DCardLink>}
+      footerDivider={false}
       title="Tren pendapatan"
       period={`${GRANULARITY_PERIOD[granularity]} · 24 Nov – 23 Des 2026`}
       granularity={granularity}
       onGranularityChange={setGranularity}
       loading={mode === "loading"}
       skeleton="trend"
-      error={mode === "error"}
+      error={mode === "error" ? true : undefined}
+      empty={mode === "empty" ? "Belum ada transaksi di periode ini" : undefined}
+      emptyHint="Pilih periode yang lebih panjang untuk melihat tren."
+      summary={<div className="inline-flex max-w-full flex-wrap items-center gap-6 self-start rounded-[10px] bg-[color-mix(in_srgb,var(--color-surface-muted)_55%,var(--color-surface))] px-5 py-3.5">{stat("Rata-rata per hari", 820000, "30 hari")}<span aria-hidden="true" className="h-11 w-px bg-(--color-border)" />{stat("Hari terbaik", 1320000, "Sabtu, 14 Des")}</div>}
+      legend={<div className="flex flex-wrap items-center gap-4"><DChartKey items={[{ label: "Periode ini" }]} /><DChartCompare labelled placement="bottom" value={compare} options={CHART_COMPARE_OPTIONS} onChange={setCompare} /></div>}
+      footer={<button type="button" onClick={() => setShowData(true)} className="cursor-pointer flex w-full items-center justify-between border-0 bg-transparent p-0 text-xs font-medium text-(--color-brand)">Lihat data per hari <svg aria-hidden="true" width="8" height="4" viewBox="0 0 8 4" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M1 .5 4 3.5 7 .5" /></svg></button>}
     >
+      <DailyDataDialog open={showData} onClose={() => setShowData(false)} />
       <DLineChart
         aria-label="Tren pendapatan"
         animate
-        empty={mode === "empty" ? "Belum ada pendapatan." : undefined}
-        formatValue={compactIdr}
-        formatTooltipValue={fullIdr}
+        hideLegend
         compare={compare}
-        onCompareChange={setCompare}
-        series={
-          mode === "empty"
-            ? [{ id: "now", label: "Periode ini", points: [] }]
-            : [
-                { id: "now", label: "Periode ini", points: DAYS.map((label, i) => ({ label, value: NOW[i] })) },
-                { id: "prev", label: compareLabel, points: DAYS.map((label, i) => ({ label, value: previous[i] })) },
-              ]
-        }
+        formatValue={(n) => compactIdr(n).replace(/^Rp\s?/, "")}
+        formatTooltipValue={compactIdr}
+        formatTooltipTitle={(label, i) => (i === 5 ? `Sabtu, ${label}` : label)}
+        compareLabel="Periode sebelumnya"
+        series={[
+          { id: "now", label: "Periode ini", points: DAYS.map((label, i) => ({ label, value: NOW[i] })) },
+          { id: "prev", label: "Periode lalu", points: DAYS.map((label, i) => ({ label, value: PREV[i] })) },
+        ]}
       />
     </DChartFrame>
+  );
+}
+
+const TXN = [
+  { id: "1", title: "Hair coloring", status: "Selesai", detail: "Nadia · 09:42", value: "Rp 1.200.000", tone: "success" as const },
+  { id: "2", title: "Potong rambut", status: "Berjalan", detail: "Rina · 10:15", value: "Rp 150.000", tone: "info" as const },
+  { id: "3", title: "Creambath", status: "Selesai", detail: "Sari · 10:50", value: "Rp 375.000", tone: "success" as const },
+  { id: "4", title: "Manicure", status: "Dibatalkan", detail: "Dewi · 11:20", value: "Rp 120.000", tone: "danger" as const },
+  { id: "5", title: "Smoothing", status: "Selesai", detail: "Maya · 12:05", value: "Rp 850.000", tone: "success" as const },
+];
+
+function DashboardCardsDemo({ mode }: { mode: PreviewMode }) {
+  const [q, setQ] = useState("");
+  const [answered, setAnswered] = useState(false);
+  const base = { loading: mode === "loading", error: mode === "error" ? true : undefined, className: "w-full max-w-sm" } as const;
+  const emptyOf = (message: string, hint: string) => (mode === "empty" ? { empty: message, emptyHint: hint } : {});
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <DChartFrame
+        title="Transaksi terakhir"
+        period="128 transaksi · Terbaru"
+        action={<DCardLink href="#dashboard-cards">Lihat semua</DCardLink>}
+        skeleton="list"
+        {...base}
+        {...emptyOf("Belum ada transaksi", "Transaksi terbaru akan muncul di sini.")}
+      >
+        <DCardList aria-label="Transaksi terakhir" maxHeight={296}>
+          {TXN.map((t) => (
+            <DListRow key={t.id} icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /></svg>} title={t.title} status={<DBadge variant={t.tone} tone="soft" dot>{t.status}</DBadge>} detail={t.detail} value={t.value} />
+          ))}
+        </DCardList>
+      </DChartFrame>
+      <DChartFrame
+        title="Karyawan teratas"
+        period="Berdasarkan penjualan bulan ini"
+        action={<DCardLink href="#dashboard-cards">Lihat semua</DCardLink>}
+        skeleton="list"
+        {...base}
+        {...emptyOf("Belum ada penjualan bulan ini", "Peringkat muncul setelah karyawan mencatat transaksi.")}
+      >
+        <DCardList aria-label="Karyawan teratas">
+          {["Nadia", "Rina", "Sari", "Dewi", "Maya"].map((name, i) => (
+            <DListRow key={name} rank={String(i + 1).padStart(2, "0")} title={name} detail={`${24 - i * 3} transaksi`} value={`Rp ${(4.2 - i * 0.6).toFixed(1).replace(".", ",")} jt`} />
+          ))}
+        </DCardList>
+      </DChartFrame>
+      <DChartFrame
+        title="Ringkasan bisnis"
+        period="Dibanding bulan lalu"
+        action={<DCardLink href="#dashboard-cards">Lihat semua</DCardLink>}
+        skeleton="insight"
+        {...base}
+        {...emptyOf("Belum cukup data untuk ringkasan", "Ringkasan muncul setelah ada transaksi di dua bulan.")}
+        className="w-full max-w-sm md:col-span-2"
+      >
+        <div className="flex flex-col gap-5">
+          <DFindingList
+            aria-label="Temuan"
+            items={[
+              { id: "a", tone: "positive", text: "Pendapatan naik 12,4% dibanding bulan lalu." },
+              { id: "b", tone: "positive", text: "Jumlah transaksi naik 8,0% dibanding bulan lalu." },
+              { id: "c", tone: "neutral", text: "Tunai paling sering dipakai, 62% dari total pembayaran." },
+            ]}
+          />
+          <DAskBox
+            label="Tanya bisnis Anda"
+            value={q}
+            onValueChange={(v) => { setQ(v); setAnswered(false); }}
+            onSubmit={() => setAnswered(true)}
+            placeholder="Tanya sesuatu tentang bisnis Anda"
+            submitLabel="Kirim pertanyaan"
+            suggestions={["Layanan paling laku bulan ini", "Hari paling ramai", "Pelanggan lama tidak datang"]}
+            onSuggestion={(s) => { setQ(s); setAnswered(true); }}
+            note="Jawaban dihitung dari data transaksi Anda."
+          />
+          {answered ? (
+            <DAnswerPanel
+              summary="Hair coloring paling laku bulan ini."
+              detail="39% dari total pendapatan, Rp 1,2 jt dari 4 kali."
+              next="Berikutnya: Potong rambut (Rp 900 rb) dan Creambath (Rp 375 rb)."
+              action={<DCardLink href="#dashboard-cards">Lihat semua</DCardLink>}
+            />
+          ) : null}
+        </div>
+      </DChartFrame>
+    </div>
   );
 }
 
@@ -785,7 +993,8 @@ function StatChartExamples() {
             <DStatCardGroup animate>
               <DStatCard
                 label="Pendapatan"
-                value={mode === "empty" ? "Rp 0" : "Rp 3.402.150"}
+                value={mode === "empty" ? 0 : 3402150}
+                formatValue={fullIdr}
                 loading={mode === "loading"}
                 empty={mode === "empty"}
                 delta={{ direction: "up", text: "12%" }}
@@ -793,9 +1002,9 @@ function StatChartExamples() {
                 trend={[3, 5, 4, 8, 7, 11, 9, 13]}
                 trendCompare={[4, 4, 5, 6, 6, 7, 8, 8]}
               />
-              <DStatCard tone="emphasis" label="Pendapatan" value="Rp 3.402.150" loading={mode === "loading"} delta={{ direction: "up", text: "12%" }} note="dari periode lalu" trend={[3, 5, 4, 8, 7, 11, 9, 13]} trendCompare={[4, 4, 5, 6, 6, 7, 8, 8]} />
-              <DStatCard label="Biaya" value="Rp 1.120.000" loading={mode === "loading"} delta={{ direction: "up", text: "8%", sentiment: "negative" }} note="dari periode lalu" />
-              <DStatCard label="Pesanan" value="128" loading={mode === "loading"} delta={{ direction: "flat", text: "0%" }} note="dari periode lalu" icon={<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>} accent="mint" onClick={() => undefined} />
+              <DStatCard tone="emphasis" label="Pendapatan" value={3402150} formatValue={fullIdr} loading={mode === "loading"} delta={{ direction: "up", text: "12%" }} note="dari periode lalu" trend={[3, 5, 4, 8, 7, 11, 9, 13]} trendCompare={[4, 4, 5, 6, 6, 7, 8, 8]} />
+              <DStatCard label="Biaya" value={1120000} formatValue={fullIdr} loading={mode === "loading"} delta={{ direction: "up", text: "8%", sentiment: "negative" }} note="dari periode lalu" />
+              <DStatCard label="Pesanan" value={128} loading={mode === "loading"} delta={{ direction: "flat", text: "0%" }} note="dari periode lalu" icon={<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>} accent="mint" onClick={() => undefined} />
             </DStatCardGroup>
             )}
           </StateDemo>
@@ -827,13 +1036,64 @@ function StatChartExamples() {
                         { id: "voucher", label: "Voucher", value: 0, tone: "sky", valueLabel: compactIdr(0) },
                       ]
                 }
-                total={{ label: "Total", value: compactIdr(3497150) }}
+                total={{ label: "Total", value: 3497150, format: compactIdr }}
               />
             </DChartFrame>
             )}
           </StateDemo>
         }
         code={`<DDonutChart aria-label="Komposisi pembayaran" segments={segments} total={{ label: "Total", value: formatCompactCurrency(total, { currency, locale }) }} />`}
+      />
+      <DocSection
+        id="phone-input"
+        title="DPhoneInput"
+        apiName="PhoneInputProps"
+        description="Nomor telepon: kode negara (pilihan kecil, bisa diganti lewat countries) dan nomor nasional digits-only. Nilai consumer hanya nomor nasional, misalnya 81122334455; angka 0 di depan tidak diizinkan dan kode negara yang ditempel dibuang."
+        preview={<PhoneDemo />}
+        code={`<DPhoneInput\n  label="Nomor telepon"\n  value={phone}\n  onValueChange={setPhone}\n  countryCode={code}\n  onCountryCodeChange={setCode}\n/>`}
+      />
+      <DocSection
+        id="number-ticker"
+        title="DNumberTicker"
+        apiName="NumberTickerProps"
+        description="Angka menghitung naik saat muncul dan setiap nilainya berubah (mulai dari angka yang tampil). Teks akhir selalu dibaca screen reader; reduced motion langsung menampilkan nilai akhir."
+        preview={<TickerDemo />}
+        code={`<DNumberTicker value={3402150} format={formatFullCurrency} />\n<DStatCard label="Pendapatan" value={3402150} formatValue={fmt} />`}
+      />
+      <DocSection
+        id="chart-gauge"
+        title="DGaugeChart"
+        apiName="GaugeChartProps"
+        description="Busur 180 derajat untuk capaian persentase. Teks tengah, keterangan, nada warna, memuat dan kosong. Kartu, header dan ringkasan di bawahnya milik aplikasi."
+        preview={
+          <StateDemo>
+            {(mode) => (
+            <div className="flex flex-wrap items-start gap-6">
+              <DChartFrame title="Penyelesaian transaksi" period="Penjualan selesai hari ini" loading={mode === "loading"} skeleton="gauge" error={mode === "error" ? "Data tidak bisa dimuat" : undefined} errorHint="Periksa koneksi, lalu muat ulang." empty={mode === "empty" ? "Belum ada transaksi hari ini" : undefined} emptyHint="Angka muncul setelah ada penjualan pertama." className="w-full max-w-sm">
+                <DGaugeChart
+                  aria-label="Penyelesaian transaksi"
+                  animate
+                  value={96}
+                  max={128}
+                  caption={<><DNumberTicker value={96} /> / 128 selesai</>}
+                  valueText="75%, 96 / 128 selesai"
+                />
+                <dl className="m-0 mt-4 grid grid-cols-3 gap-2 border-t border-(--color-border) pt-4 text-xs text-(--color-text-muted)">
+                  <div><dt>Selesai</dt><dd className="m-0 mt-1 text-sm text-(--color-text)"><DNumberTicker value={96} /></dd></div>
+                  <div><dt>Berjalan</dt><dd className="m-0 mt-1 text-sm text-(--color-text)"><DNumberTicker value={20} /></dd></div>
+                  <div><dt>Dibatalkan</dt><dd className="m-0 mt-1 text-sm text-(--color-text)"><DNumberTicker value={12} /></dd></div>
+                </dl>
+              </DChartFrame>
+              <div className="flex flex-wrap items-end gap-6">
+                <DGaugeChart aria-label="Stok tersedia" size={140} thickness="regular" tone="success" value={42} />
+                <DGaugeChart aria-label="Anggaran terpakai" size={140} thickness="regular" tone="warning" value={180} max={150} caption="melebihi batas" roundedCaps={false} />
+                <DGaugeChart aria-label="Kosong" size={140} thickness="regular" tone="danger" value={0} />
+              </div>
+            </div>
+            )}
+          </StateDemo>
+        }
+        code={`<DGaugeChart aria-label="Penyelesaian transaksi" value={96} max={128} caption="96 / 128 selesai" animate />`}
       />
       <DocSection
         id="chart-line"
@@ -847,7 +1107,14 @@ function StatChartExamples() {
             )}
           </StateDemo>
         }
-        code={`<DChartFrame title="Tren pendapatan" period="Per hari · 24 Nov – 23 Des 2026" granularity={granularity} onGranularityChange={setGranularity}>\n  <DLineChart aria-label="Tren pendapatan" formatValue={compact} compare={compare} onCompareChange={setCompare} compareOptions={["none", "previous_period"]} series={[{ id: "now", label: "Periode ini", points }, { id: "prev", label: "Periode lalu", points: previous }]} />\n</DChartFrame>`}
+        code={`<DChartFrame title="Tren pendapatan" period="Per hari" granularity={granularity} onGranularityChange={setGranularity}\n  summary={<Stats />} legend={<><DChartKey items={[{ label: "Periode ini" }]} /><DChartCompare labelled placement="bottom" value={compare} options={CHART_COMPARE_OPTIONS} onChange={setCompare} /></>}\n  footer={<a href="#data">Lihat data per hari</a>}>\n  <DLineChart aria-label="Tren pendapatan" hideLegend compare={compare} series={series} />\n</DChartFrame>`}
+      />
+      <DocSection
+        id="dashboard-cards"
+        title="Kartu dasbor"
+        description="DChartFrame dengan DCardList/DListRow, DFindingList dan DAskBox/DAnswerPanel, plus DCardLink untuk tautan di kepala kartu."
+        preview={<StateDemo>{(mode) => <DashboardCardsDemo mode={mode} />}</StateDemo>}
+        code={`<DChartFrame title="Transaksi terakhir" period="128 transaksi · Terbaru" action={<DCardLink href="/transaksi">Lihat semua</DCardLink>}>\n  <DCardList aria-label="Transaksi terakhir">\n    <DListRow icon={<ReceiptIcon />} title="Hair coloring" status={<DBadge variant="success" tone="soft" dot>Selesai</DBadge>} detail="Nadia · 09:42" value="Rp 1.200.000" />\n  </DCardList>\n</DChartFrame>`}
       />
       <DocSection
         id="chart-bar-list"
@@ -972,7 +1239,7 @@ function OverlayExamples() {
         id="dialog"
         title="DDialog & DConfirmDialog"
         apiName="DialogProps"
-        description="Desktop modal + mobile bottom-sheet dengan body lock, Escape, overlay close, focus containment, footer dan size."
+        description="Desktop modal + mobile bottom-sheet dengan body lock, Escape, overlay close, focus containment, footer dan size. Unmount mengikuti akhir animasi keluar (animationend) dengan timer 400 ms sebagai pengaman."
         preview={
           <div className="row-wrap">
             <DButton onClick={() => setDialog(true)}>Open dialog</DButton>
@@ -1145,6 +1412,8 @@ function DisplayExamples() {
   const [sortBy, setSortBy] = useState("name");
   const [dir, setDir] = useState<"asc" | "desc">("asc");
   const [query, setQuery] = useState("");
+  const [tableFilter, setTableFilter] = useState<string | number | null>("all");
+  const [tableRange, setTableRange] = useState({ start: "", end: "" });
   return (
     <>
       <DocSection
@@ -1265,7 +1534,7 @@ function DisplayExamples() {
       <DocSection
         id="data-table"
         title="DDataTable"
-        description="Search, filters, sorting, responsive cards, formatting, action menu, pagination/page-size, row click dan loading."
+        description="Search, filters, sorting, responsive cards, formatting, action menu, pagination/page-size, row click, loading dan animate (baris muncul berurutan, 8 baris pertama)."
         props={[
           "columns",
           "data",
@@ -1280,6 +1549,7 @@ function DisplayExamples() {
         ]}
         preview={
           <DDataTable<DemoRow>
+            animate
             data={rows.filter((row) =>
               row.name.toLowerCase().includes(query.toLowerCase()),
             )}
@@ -1307,6 +1577,38 @@ function DisplayExamples() {
             searchable
             searchValue={query}
             onSearchChange={setQuery}
+            headerActions={<DButton>Tambah proyek</DButton>}
+            filters={
+              <DFilterBar aria-label="Filter proyek">
+                <DSelect
+                  label="Kategori"
+                  value={tableFilter}
+                  onChange={setTableFilter}
+                  options={[
+                    { label: "Semua", value: "all" },
+                    { label: "Produk", value: "product" },
+                    { label: "Layanan", value: "service" },
+                  ]}
+                />
+                <DSelect
+                  label="Status"
+                  value={tableFilter}
+                  onChange={setTableFilter}
+                  options={[
+                    { label: "Semua", value: "all" },
+                    { label: "Aktif", value: "product" },
+                    { label: "Arsip", value: "service" },
+                  ]}
+                />
+                <DRangeDatePicker
+                  label="Periode"
+                  value={tableRange}
+                  onChange={(next) =>
+                    setTableRange({ start: next.start ?? "", end: next.end ?? "" })
+                  }
+                />
+              </DFilterBar>
+            }
             sortBy={sortBy}
             sortDirection={dir}
             onSort={(key, next) => {

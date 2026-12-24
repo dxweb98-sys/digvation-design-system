@@ -127,6 +127,31 @@ describe("DRangeDatePicker", () => {
   const openRange = () => fireEvent.click(screen.getAllByRole("button")[0]);
   const days = (label: string) => screen.getAllByText(label, { selector: "button" });
 
+  it("offers 7 and 30 day quick ranges that end today", () => {
+    const onChange = vi.fn();
+    render(<DRangeDatePicker onChange={onChange} />);
+    openRange();
+    fireEvent.click(screen.getByRole("button", { name: "7 hari terakhir" }));
+    fireEvent.click(screen.getByRole("button", { name: "Terapkan" }));
+    expect(onChange).toHaveBeenLastCalledWith({ start: "2026-12-09", end: "2026-12-15" });
+    openRange();
+    fireEvent.click(screen.getByRole("button", { name: "30 hari terakhir" }));
+    fireEvent.click(screen.getByRole("button", { name: "Terapkan" }));
+    expect(onChange).toHaveBeenLastCalledWith({ start: "2026-11-16", end: "2026-12-15" });
+  });
+
+  it("shows a reset button only when onReset is given, and it closes the popover", () => {
+    const onReset = vi.fn();
+    const { rerender } = render(<DRangeDatePicker />);
+    openRange();
+    expect(screen.queryByRole("button", { name: "Atur ulang" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Batal" }));
+    rerender(<DRangeDatePicker onReset={onReset} />);
+    openRange();
+    fireEvent.click(screen.getByRole("button", { name: "Atur ulang" }));
+    expect(onReset).toHaveBeenCalledTimes(1);
+  });
+
   it("right month header opens its own selector and the left follows (right = left + 1)", () => {
     render(<DRangeDatePicker />);
     openRange();
@@ -164,7 +189,7 @@ describe("DRangeDatePicker", () => {
     expect((screen.getByRole("button", { name: "Semua waktu" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Tahun lalu" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Bulan ini" }));
-    expect(screen.getByText("2026-12-10 — 2026-12-20")).toBeTruthy();
+    expect(screen.getByText("2026-12-10 - 2026-12-20")).toBeTruthy();
   });
 
   it("disables the previous month arrow at the lower limit", () => {

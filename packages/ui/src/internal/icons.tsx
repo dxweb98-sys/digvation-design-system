@@ -9,6 +9,7 @@ import {
   ChevronsUpDown,
   ChevronUp,
   Clock,
+  ListFilter,
   Ellipsis,
   Search,
   X,
@@ -22,6 +23,9 @@ import {
  */
 export type IconProps = LucideProps;
 
+export function FilterIcon({ size = 16, ...props }: IconProps) {
+  return <ListFilter size={size} aria-hidden {...props} />;
+}
 export function ChevronDownIcon({ size = 16, ...props }: IconProps) {
   return <ChevronDown size={size} aria-hidden {...props} />;
 }

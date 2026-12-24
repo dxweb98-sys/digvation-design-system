@@ -13,7 +13,9 @@ describe("DFilterBar", () => {
       </DFilterBar>,
     );
     const group = screen.getByRole("group", { name: "Filters" });
-    expect(group.className).toContain("flex-wrap");
+    expect(group.className).toContain("grid-cols-1");
+    expect(group.className).toContain("sm:grid-cols-2");
+    expect(group.className).toContain("lg:flex-wrap");
     expect(group.className).toContain("extra");
     expect(screen.getByRole("button", { name: "Own control" })).toBeTruthy();
   });

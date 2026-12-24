@@ -1,7 +1,7 @@
 {
   "name": "digvation-design-system-workspace",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -11,6 +11,7 @@
     "dev:local": "tsup src/index.ts --format esm,cjs --dts --watch --sourcemap --external react --external react-dom",
     "build": "npm run build:ui && npm run build -w @digvation/docs",
     "build:ui": "npm run build -w @digvation/ui",
+    "build:pages": "node scripts/build-pages.mjs",
     "typecheck": "npm run typecheck -w @digvation/ui && npm run build:ui && npm run typecheck -w @digvation/docs",
     "pack:ui": "npm run build:ui && node -e \"require('node:fs').mkdirSync('release', { recursive: true })\" && npm pack -w @digvation/ui --pack-destination ./release",
     "preview": "npm run build && npm run preview -w @digvation/docs",

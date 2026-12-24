@@ -1,5 +1,6 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../cn";
+import { DNumberTicker } from "../number-ticker";
 import { DeltaIcon, type DeltaDirection } from "../internal/delta-icon";
 import { useDLocalization } from "../localization";
 import { ChartScrollArea } from "./chart-parts";
@@ -58,7 +59,7 @@ export function DBarList({
   items,
   sort = "desc",
   limit,
-  maxHeight = 208,
+  maxHeight = 155,
   valueFormat = (n) => String(n),
   highlightLabel,
   animate = false,
@@ -107,7 +108,7 @@ export function DBarList({
     <div data-ds-component="bar-list" data-animate={animate ? "true" : undefined} role="group" aria-label={ariaLabel} className={cn("flex flex-col gap-4", className)}>
       <div data-ds-part="highlight" className="flex items-start justify-between gap-3 rounded-xl bg-(--color-brand)/8 p-4">
         <div className="min-w-0">
-          <p className="m-0 text-xs font-medium text-(--color-info-soft-text)">{highlightLabel ?? t("chart.topLabel")}</p>
+          <p className="m-0 text-xs font-medium text-(--color-brand)">{highlightLabel ?? t("chart.topLabel")}</p>
           <p className="m-0 mt-1 truncate text-lg font-semibold leading-snug text-(--color-text)">{first.label}</p>
           <p className="m-0 mt-1 text-xs text-(--color-text-muted)">
             {first.secondaryLabel ? `${first.secondaryLabel} · ` : ""}
@@ -115,7 +116,7 @@ export function DBarList({
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="m-0 text-xl font-semibold tabular-nums leading-snug text-(--color-text)">{first.valueLabel ?? valueFormat(first.value)}</p>
+          <p className="m-0 text-xl font-semibold tabular-nums leading-snug text-(--color-text)">{first.valueLabel ?? (animate ? <DNumberTicker value={first.value} format={valueFormat} /> : valueFormat(first.value))}</p>
           {delta ? (
             <p data-ds-part="delta" className={cn("m-0 mt-1 inline-flex items-center gap-1 text-xs font-medium", SENTIMENT_CLASS[deltaSentiment as keyof typeof SENTIMENT_CLASS])}>
               <DeltaIcon direction={delta.direction} />
@@ -141,14 +142,14 @@ export function DBarList({
             {rest.map((row, offset) => {
               const index = offset + 1;
               return (
-                <li key={row.id} className="grid grid-cols-[0.875rem_0.5rem_minmax(0,1fr)_4.75rem_1.875rem] items-center gap-x-2 text-sm">
+                <li key={row.id} style={animate ? ({ "--i": offset } as CSSProperties) : undefined} className={cn(animate && "ds-row-in", "grid grid-cols-[0.875rem_0.5rem_minmax(0,1fr)_4.75rem_1.875rem] items-center gap-x-2 text-sm")}>
                   <span className="text-xs tabular-nums text-(--color-neutral-dot)">{index + 1}</span>
                   <span aria-hidden="true" className="size-2 rounded-full" style={{ background: toneColor(row.tone, index) }} />
                   <span className="flex min-w-0 items-baseline gap-2">
                     <span className="min-w-0 truncate text-(--color-text)">{row.label}</span>
                     {row.secondaryLabel ? <span className="shrink-0 text-xs text-(--color-text-muted)">{row.secondaryLabel}</span> : null}
                   </span>
-                  <span className="mr-0.5 text-right tabular-nums text-(--color-text)">{row.valueLabel ?? valueFormat(row.value)}</span>
+                  <span className="mr-0.5 text-right tabular-nums text-(--color-text)">{row.valueLabel ?? (animate ? <DNumberTicker value={row.value} format={valueFormat} /> : valueFormat(row.value))}</span>
                   <span className="text-right text-xs tabular-nums text-(--color-text-muted)">{percents[index]}%</span>
                 </li>
               );
