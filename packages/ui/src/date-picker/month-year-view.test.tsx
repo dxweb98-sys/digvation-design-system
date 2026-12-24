@@ -164,7 +164,7 @@ describe("DRangeDatePicker", () => {
     expect((screen.getByRole("button", { name: "Semua waktu" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Tahun lalu" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Bulan ini" }));
-    expect(screen.getByText("2026-12-10 — 2026-12-20")).toBeTruthy();
+    expect(screen.getByText("2026-12-10 - 2026-12-20")).toBeTruthy();
   });
 
   it("disables the previous month arrow at the lower limit", () => {

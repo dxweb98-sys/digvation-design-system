@@ -16,7 +16,7 @@ export function DDateRangeFilter({ from, to, onFromChange, onToChange, onClear }
     <div data-ds-component="date-range-filter" className="flex flex-wrap items-center gap-3">
       <span className="hidden text-xs font-medium text-[var(--color-text-muted)] sm:inline">{t('dateRangeFilter.period')}</span>
       <DDatePicker value={from} onChange={onFromChange} containerClassName="w-[160px]" placeholder={t('dateRangeFilter.from')} />
-      <span className="text-sm text-[var(--color-text-muted)]">—</span>
+      <span className="text-sm text-[var(--color-text-muted)]">-</span>
       <DDatePicker value={to} onChange={onToChange} minDate={from || undefined} containerClassName="w-[160px]" placeholder={t('dateRangeFilter.to')} />
       {onClear && (from || to) ? (
         <button

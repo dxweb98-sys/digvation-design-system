@@ -1325,7 +1325,7 @@ function DisplayExamples() {
       <DocSection
         id="data-table"
         title="DDataTable"
-        description="Search, filters, sorting, responsive cards, formatting, action menu, pagination/page-size, row click dan loading."
+        description="Search, filters, sorting, responsive cards, formatting, action menu, pagination/page-size, row click, loading dan animate (baris muncul berurutan, 8 baris pertama)."
         props={[
           "columns",
           "data",
@@ -1340,6 +1340,7 @@ function DisplayExamples() {
         ]}
         preview={
           <DDataTable<DemoRow>
+            animate
             data={rows.filter((row) =>
               row.name.toLowerCase().includes(query.toLowerCase()),
             )}
