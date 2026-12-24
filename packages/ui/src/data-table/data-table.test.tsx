@@ -56,16 +56,19 @@ describe("DDataTable action menu", () => {
 describe("DDataTable toolbar", () => {
   const add = <button type="button">Add item</button>;
 
-  it("keeps search, filter trigger and headerActions on one row that never wraps the action", () => {
+  it("keeps search, filter trigger and headerActions on one row from sm up, and on phones gives search its own full row", () => {
     render(<DDataTable<Row> columns={columns} data={rows} rowKey="id" searchable filters={<div>filter body</div>} headerActions={add} />);
     const actions = screen.getByRole("button", { name: "Add item" }).parentElement;
     const row = actions?.parentElement;
-    expect(row?.className).not.toContain("flex-wrap");
+    expect(row?.className).toContain("sm:flex-nowrap");
+    expect(row?.className).toContain("flex-wrap");
     expect(actions?.className).toContain("shrink-0");
+    expect(actions?.className).toContain("max-sm:w-full");
     expect(row?.children).toHaveLength(2);
     const group = row?.firstElementChild;
     expect(group?.className).toContain("min-w-0");
-    expect(group?.className).toContain("flex-1");
+    expect(group?.className).toContain("basis-full");
+    expect(group?.className).toContain("sm:flex-1");
     expect(group?.querySelector("button[aria-label]")?.className).toContain("shrink-0");
   });
 
