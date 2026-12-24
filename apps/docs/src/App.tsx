@@ -1032,7 +1032,7 @@ function OverlayExamples() {
         id="dialog"
         title="DDialog & DConfirmDialog"
         apiName="DialogProps"
-        description="Desktop modal + mobile bottom-sheet dengan body lock, Escape, overlay close, focus containment, footer dan size."
+        description="Desktop modal + mobile bottom-sheet dengan body lock, Escape, overlay close, focus containment, footer dan size. Unmount mengikuti akhir animasi keluar (animationend) dengan timer 400 ms sebagai pengaman."
         preview={
           <div className="row-wrap">
             <DButton onClick={() => setDialog(true)}>Open dialog</DButton>

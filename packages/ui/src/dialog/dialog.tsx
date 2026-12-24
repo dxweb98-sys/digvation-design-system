@@ -33,6 +33,8 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
+const EXIT_FALLBACK_MS = 400;
+
 function DialogRoot({
   open,
   onClose,
@@ -53,7 +55,8 @@ function DialogRoot({
       setMounted(true);
       return;
     }
-    const timer = window.setTimeout(() => setMounted(false), 220);
+    // Safety net only: normally the exit animation's `animationend` unmounts (see below).
+    const timer = window.setTimeout(() => setMounted(false), EXIT_FALLBACK_MS);
     return () => window.clearTimeout(timer);
   }, [open]);
 
@@ -134,6 +137,9 @@ function DialogRoot({
         data-state={open ? 'open' : 'closed'}
         tabIndex={-1}
         className={className}
+        onAnimationEnd={(event) => {
+          if (!open && event.target === event.currentTarget) setMounted(false);
+        }}
       >
         {children}
       </section>
@@ -205,10 +211,10 @@ export function DDialog({
     >
       <div className="flex justify-center pb-1 pt-3 sm:hidden"><div className="h-1 w-10 rounded-full bg-[var(--color-border)]" /></div>
       {(title || description || showClose) ? (
-        <div className="flex min-h-16 items-start justify-between gap-4 border-b border-[var(--color-border)] px-5 py-3 sm:px-5 sm:py-3">
-          <div className="min-w-0 flex-1 self-center">
-            {title ? <h3 className="m-0 text-base font-semibold leading-6 text-[var(--color-text)]">{title}</h3> : null}
-            {description ? <p className="mb-0 mt-1 text-xs leading-5 text-[var(--color-text-muted)]">{description}</p> : null}
+        <div className="flex min-h-16 items-center justify-between gap-4 border-b border-[var(--color-border)] px-5 py-3 sm:px-5 sm:py-3">
+          <div className="min-w-0 flex-1">
+            {title ? <h3 className="m-0 break-words text-base font-semibold leading-6 text-[var(--color-text)]">{title}</h3> : null}
+            {description ? <p className="mb-0 mt-1 break-words text-xs leading-5 text-[var(--color-text-muted)]">{description}</p> : null}
           </div>
           {showClose ? (
             <button
@@ -222,8 +228,8 @@ export function DDialog({
           ) : null}
         </div>
       ) : null}
-      <div className={cn('flex-1 overflow-y-auto', !noPadding && 'px-5 py-4 sm:px-5')}>{children}</div>
-      {footer ? <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-muted)]/30 px-5 py-3 sm:rounded-b-[var(--radius-panel)]">{footer}</div> : null}
+      <div className={cn('flex-1 overflow-y-auto', !noPadding && 'px-5 pt-4 sm:px-5', !noPadding && (footer ? 'pb-4' : 'pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4'))}>{children}</div>
+      {footer ? <div className="border-t border-[var(--color-border)] bg-[var(--color-surface-muted)]/30 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:rounded-b-[var(--radius-panel)] sm:pb-3">{footer}</div> : null}
     </DialogRoot>
   );
 }

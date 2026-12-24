@@ -5,6 +5,10 @@
 ### Changed
 - Motion tokens: every built-in animation and transition now reads its duration and easing from CSS variables (`--motion-duration-fast|short|base|medium|enter|slow|sheet|slower|long|shimmer`, `--motion-stagger-step`, `--motion-ease-out|in|in-out|enter|exit`) instead of hard-coded values. Effective values are unchanged. `prefers-reduced-motion` collapses every token duration to 1ms in one place; per-component reduced-motion rules stay. Override with plain CSS; the tokens are intentionally not part of `ThemeTokens`.
 
+### Fixed
+- `DDialog` now unmounts when its exit animation actually ends (`animationend`) instead of after a fixed 220 ms, so exit timing follows the motion tokens (desktop no longer lingers, reduced motion closes at once). A 400 ms timer remains as a safety net when no animation runs.
+- `DDialog` mobile polish: close button centred with the title block, long titles and descriptions wrap, and body/footer respect the bottom safe area.
+
 ### Added
 - `DNumberTicker` and `useAnimatedNumber`: numbers count up on first appearance and on every value change, starting from the number currently shown (a new value retargets the running animation, no queue). Assistive tech always reads the final formatted value; `prefers-reduced-motion` shows it immediately. `DStatCard` ticks any numeric `value` (optional `formatValue`), `DDonutChart` a numeric `total.value` with `total.format`, and `DBarList` ticks its values (donut and bar list only with `animate`).
 - `DDataTable` `animate` and `DBarList` `animate` stagger rows in (first 8 only, `--motion-stagger-step` apart). Default off.
