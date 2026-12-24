@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- `DNumberStepper`: quantity input with − and + buttons on `DDecimalInput` (string value, min/max, step, integer, arrow keys, press-and-hold repeat, 44 px touch targets). Built without a FigCraft reference: the master has no stepper component yet (DIG-305).
 - `DSheet`: modal bottom sheet with title, description, scrollable body, sticky footer with safe-area padding and optional handle. Shares its root with `DDialog` (portal, scroll lock, focus trap and restore, Escape, backdrop, exit animation), which now also shares one `DialogHeader` (DIG-56).
 - `useDInfiniteScroll`: load-more-on-scroll hook on the native IntersectionObserver (`enabled`, `onLoadMore`, `root`, `rootMargin`, `threshold`), with a duplicate-trigger guard and no-op fallback where the observer is missing (DIG-58).
 
