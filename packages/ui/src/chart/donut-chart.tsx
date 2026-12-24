@@ -26,7 +26,7 @@ export interface DonutChartProps {
   gap?: number;
   roundedCaps?: boolean;
   legend?: "right" | "bottom" | "none";
-  /** Legend list height in px before it scrolls with a hint. Default 112. */
+  /** Legend list height in px before it scrolls with a hint. Default 96. */
   legendMaxHeight?: number;
   activeId?: string;
   onActiveChange?: (id?: string) => void;
@@ -51,7 +51,7 @@ export function DDonutChart({
   gap = 3,
   roundedCaps = true,
   legend = "bottom",
-  legendMaxHeight = 112,
+  legendMaxHeight = 96,
   activeId: controlledActive,
   onActiveChange,
   size = 200,

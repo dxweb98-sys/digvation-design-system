@@ -4,3 +4,7 @@ node_modules
 release/*.tgz
 .DS_Store
 *.log
+
+# Design master (large)
+docs/design/
+.playwright-mcp/

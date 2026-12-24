@@ -2,7 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+- `DCardLink`, `DListRow`, `DCardList`, `DFindingList`, `DAskBox`, `DAnswerPanel` for dashboard cards, plus `list` and `insight` skeletons on `DChartFrame` (DIG-315).
+- `DChartCompare` (compare-period select with `labelled` and `placement`) and `DLineChart` `formatTooltipTitle`.
+
 ### Changed
+- `DLineChart` geometry, axis labels and tooltip, and the Tren card (skeleton, empty, error) follow the FigCraft master.
+- `DChartDataTable` shows up and down changes as a soft pill with an arrow.
+- `DNumberTicker` starts counting when it scrolls into view.
+- Compare option "Periode lalu" is now "Periode sebelumnya"; month-year picker and soft badge sizes match master.
+
+### Changed
+- `DChartFrame` header now has a bottom divider, and granularity moves out of the header into a toolbar row (`legend` on the left, granularity on the right). New slots `summary` (key figures under the header) and `footer` (row with top divider); toolbar, summary and footer show only in the data state. New `DChartKey` (dot or dashed-line legend row) and `DLineChart` `hideLegend` for a legend that lives in the frame. The `trend` skeleton mirrors this layout. Default chart error text is now "Grafik tidak bisa dimuat" with a localized hint line ("Periksa koneksi, lalu muat ulang." / "Check your connection, then reload.").
+- `DFilterButton` cells follow the dashboard design: 38px icon cell, label with 14px side padding, 36px chevron cell, two 1x18 dividers (205x40 for "30 hari terakhir").
+- `DChartFrame` empty and error now render as a soft panel (min height 200, 236 for `skeleton="trend"`) with the message and an optional second line (`emptyHint`, `errorHint`). The `gauge` skeleton follows the master: shorter title and period, a badge placeholder on the right and three stat bars. Default texts are unchanged.
 - `DRangeDatePicker` summary and `DDateRangeFilter` separator use a plain hyphen instead of an em dash.
 - Motion tokens: every built-in animation and transition now reads its duration and easing from CSS variables (`--motion-duration-fast|short|base|medium|enter|slow|sheet|slower|long|shimmer`, `--motion-stagger-step`, `--motion-ease-out|in|in-out|enter|exit`) instead of hard-coded values. Effective values are unchanged. `prefers-reduced-motion` collapses every token duration to 1ms in one place; per-component reduced-motion rules stay. Override with plain CSS; the tokens are intentionally not part of `ThemeTokens`.
 
@@ -13,6 +26,8 @@
 - `DDialog` mobile polish: close button centred with the title block, long titles and descriptions wrap, and body/footer respect the bottom safe area.
 
 ### Added
+- Dashboard period filter blocks (DIG-315): `DPillGroup` (single-choice pills, `aria-pressed`), `DFilterButton` (`[icon | label | chevron]` with two 18px dividers, blue when `active`, use as a `DDropdown` trigger) and `DFilterChip` (muted label, strong value, optional remove button, wraps instead of clipping). `DRangeDatePicker` gains "7 hari terakhir" and "30 hari terakhir" quick ranges (today inclusive) and an optional `onReset` that adds an "Atur ulang" button to the calendar footer. Pills and chips follow the dashboard design (selected pill: brand border and tint; chip: brand tint with a white remove circle). `DLineChart` gains `compareLabel` for a static legend ("Periode ini / {compareLabel}") when the comparison is a page-level filter.
+- `DChartDataTable`: per-period data table for inside `DChartFrame` (muted header, hairline rows, `positive`/`negative`/`muted` cell tones, accessible name). The docs Tren demo toggles to a "Data per hari" card with it.
 - `DPhoneInput`, `normalizePhoneNumber` and `PHONE_COUNTRIES`: phone field built on `DInput` (same label, hint, error, size and disabled behaviour). The consumer value is the digits-only national number; the country code is chosen from a small native list (Indonesia +62, Malaysia +60, Singapore +65, Australia +61, replace via `countries`) or shown as a fixed prefix when only one country is given. A leading `0` is never allowed and a pasted country code is removed, never duplicated.
 - `DNumberTicker` and `useAnimatedNumber`: numbers count up on first appearance and on every value change, starting from the number currently shown (a new value retargets the running animation, no queue). Assistive tech always reads the final formatted value; `prefers-reduced-motion` shows it immediately. `DStatCard` ticks any numeric `value` (optional `formatValue`), `DDonutChart` a numeric `total.value` with `total.format`, and `DBarList` ticks its values (donut and bar list only with `animate`).
 - `DDataTable` `animate` and `DBarList` `animate` stagger rows in (first 8 only, `--motion-stagger-step` apart). Default off.
