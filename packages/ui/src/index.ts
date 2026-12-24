@@ -6,6 +6,7 @@ export { DStatCard, DStatCardGroup, type StatCardProps, type StatCardGroupProps,
 export * from './chart';
 export * from './number-ticker';
 export * from './infinite-scroll';
+export * from './sheet';
 export { DButton, type ButtonProps, type ButtonVariant, type ButtonSize } from './button';
 export { DCard, DCardContent, DCardFooter, DCardHeader, type CardProps, type CardVariant } from './card';
 export { DCheckbox, type CheckboxProps } from './checkbox';
