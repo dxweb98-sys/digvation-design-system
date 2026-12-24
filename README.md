@@ -34,6 +34,7 @@ See:
 - `docs/ARCHITECTURE.md` — repository/component boundaries
 - `docs/RELEASE_PROCESS.md` — SemVer, prerelease, production/hotfix flow
 - `docs/THEMING.md` — project-owned colors, CSS-variable mapping and style isolation
+- `docs/DOCS_DEPLOYMENT.md` — deploying the docs site on Cloudflare Pages
 - `docs/FORM_CONTROLS.md` — input/select/combobox/currency contracts
 - `docs/FLOATING_OVERLAYS.md` — anchored popup behavior and scrolling policy
 - `docs/COMPONENT_AUDIT.md` — prioritized component roadmap
