@@ -97,6 +97,25 @@ describe("DLineChart", () => {
     expect(screen.getAllByRole("row").length).toBe(4);
   });
 
+  it("shows empty and error as a soft panel with a message and an optional hint", () => {
+    const { container, rerender } = render(<DChartFrame title="Tren" empty="Belum ada transaksi" emptyHint="Pilih periode lebih panjang." />);
+    const panel = container.querySelector("[data-ds-part='chart-state']");
+    expect(panel?.textContent).toBe("Belum ada transaksiPilih periode lebih panjang.");
+    rerender(<DChartFrame title="Tren" error="Grafik tidak bisa dimuat" errorHint="Periksa koneksi." />);
+    expect(screen.getByRole("alert").textContent).toBe("Grafik tidak bisa dimuatPeriksa koneksi.");
+    rerender(<DChartFrame title="Tren" error />);
+    expect(screen.getByRole("alert").textContent).toBe("Grafik tidak bisa dimuatPeriksa koneksi, lalu muat ulang.");
+  });
+
+  it("shows a static legend for a page-level comparison, without a menu", () => {
+    const { container, rerender } = render(<DLineChart aria-label="Tren" series={series} compareLabel="Periode sebelumnya" />);
+    const legend = container.querySelector("[data-ds-component='chart-key']");
+    expect(legend?.textContent).toContain("Periode sebelumnya");
+    expect(legend?.querySelector("button")).toBeNull();
+    rerender(<DLineChart aria-label="Tren" series={series} compare="none" compareLabel="Periode sebelumnya" />);
+    expect(container.querySelector("[data-ds-component='chart-key']")).toBeNull();
+  });
+
   it("keeps zero values as real points and shows the attached tooltip with a difference line via keyboard", () => {
     const { container } = render(<DLineChart aria-label="Tren" series={series} formatTooltipValue={(n) => `Rp ${n}`} />);
     const group = screen.getByRole("group", { name: "Tren" });
@@ -174,7 +193,7 @@ describe("DBarList", () => {
     rerender(<DBarList aria-label="x" items={[]} />);
     expect(screen.getByRole("status").textContent).toBe("Belum ada data.");
     rerender(<DBarList aria-label="x" items={items} error />);
-    expect(screen.getByRole("alert").textContent).toBe("Grafik gagal dimuat.");
+    expect(screen.getByRole("alert").textContent).toBe("Grafik tidak bisa dimuat");
   });
 });
 
@@ -262,7 +281,7 @@ describe("DChartFrame and DChartTooltip", () => {
     rerender(<DChartFrame title="T" loading><div>chart body</div></DChartFrame>);
     expect(screen.queryByText("chart body")).toBeNull();
     rerender(<DChartFrame title="T" error><div>chart body</div></DChartFrame>);
-    expect(screen.getByRole("alert").textContent).toBe("Grafik gagal dimuat.");
+    expect(screen.getByRole("alert").textContent).toBe("Grafik tidak bisa dimuatPeriksa koneksi, lalu muat ulang.");
     rerender(<DChartFrame title="T" empty="Kosong"><div>chart body</div></DChartFrame>);
     expect(screen.getByText("Kosong")).toBeTruthy();
   });
@@ -286,11 +305,12 @@ describe("Chart card skeletons", () => {
     expect(card.innerHTML).not.toMatch(/#[0-9a-f]{3,6}\b/i);
     expect(card.className).toContain("p-5");
   });
-  it("trend skeleton has 3 tab placeholders, a wave area and legend placeholders", () => {
+  it("trend skeleton mirrors the card: stat blocks, toolbar with 3 granularity bars, wave area and footer", () => {
     const { container } = render(<DChartFrame title="x" loading skeleton="trend" />);
-    expect(container.querySelectorAll(".h-6.w-14.rounded-lg")).toHaveLength(3);
+    expect(container.querySelectorAll(".h-6.w-16.rounded-md")).toHaveLength(3);
+    expect(container.querySelectorAll(".h-6.w-28")).toHaveLength(2);
     expect(container.querySelector("[data-ds-part='skeleton-wave']")).not.toBeNull();
-    expect(container.querySelector(".h-\\[27px\\].w-\\[190px\\]")).not.toBeNull();
+    expect(container.querySelector(".border-t .h-3.w-28")).not.toBeNull();
   });
   it("composition has a grey ring and 3 legend rows; services has a highlight, a share bar and 3 rows", () => {
     const { container, rerender } = render(<DChartFrame title="x" loading skeleton="composition" />);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { cn } from "../cn";
 import { useDLocalization } from "../localization";
 import { DeltaIcon } from "../internal/delta-icon";
-import { CHART_COMPARE_OPTIONS, ChartCompareMenu, DChartTooltip, type ChartCompare, type ChartTooltipRow } from "./chart-parts";
+import { CHART_COMPARE_OPTIONS, ChartCompareMenu, DChartKey, DChartTooltip, type ChartCompare, type ChartTooltipRow } from "./chart-parts";
 import { areaPath, linearPath, monotonePath, niceTicks, type Point } from "./geometry";
 import { toneColor, type ChartTone } from "./tones";
 
@@ -33,6 +33,10 @@ export interface LineChartProps {
   compare?: ChartCompare;
   /** When set, a legend row appears under the chart: "● Periode ini  Bandingkan dengan [chip ▾]". */
   onCompareChange?: (compare: ChartCompare) => void;
+  /** Page-level comparison: a static legend "● Periode ini ┄ {compareLabel}" with no menu. Ignored when `onCompareChange` is set or `compare` is `none`. */
+  compareLabel?: ReactNode;
+  /** Hide the built-in legend when a `DChartFrame` `legend` slot shows it above the chart. */
+  hideLegend?: boolean;
   /** A page offers only what its data supports. Default: none, previous_period, previous_year. */
   compareOptions?: readonly ChartCompare[];
   /** `smooth` = monotone cubic: never overshoots, so no values are implied between points. */
@@ -68,6 +72,8 @@ export function DLineChart({
   series: allSeries,
   compare = "previous_period",
   onCompareChange,
+  compareLabel,
+  hideLegend,
   compareOptions = CHART_COMPARE_OPTIONS,
   curve = "smooth",
   area = true,
@@ -308,7 +314,7 @@ export function DLineChart({
         </tbody>
       </table>
     </div>
-    {onCompareChange ? (
+    {onCompareChange && !hideLegend ? (
       <div data-ds-component="line-chart-legend" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-(--color-text-muted)">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="size-2 rounded-full" style={{ background: lines[0]?.color }} />
@@ -319,6 +325,14 @@ export function DLineChart({
           <ChartCompareMenu value={compare} options={compareOptions} onChange={onCompareChange} />
         </span>
       </div>
+    ) : compareLabel && compare !== "none" && !hideLegend ? (
+      <DChartKey
+        className="mt-3"
+        items={[
+          { label: primary.label, tone: series[0]?.tone },
+          { label: compareLabel, tone: series[1]?.tone, dashed: true },
+        ]}
+      />
     ) : null}
     </div>
   );
