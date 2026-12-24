@@ -6,6 +6,9 @@
 - `DSheet`: modal bottom sheet with title, description, scrollable body, sticky footer with safe-area padding and optional handle. Shares its root with `DDialog` (portal, scroll lock, focus trap and restore, Escape, backdrop, exit animation), which now also shares one `DialogHeader` (DIG-56).
 - `useDInfiniteScroll`: load-more-on-scroll hook on the native IntersectionObserver (`enabled`, `onLoadMore`, `root`, `rootMargin`, `threshold`), with a duplicate-trigger guard and no-op fallback where the observer is missing (DIG-58).
 
+### Changed
+- `DDropdown`, `DNotificationPanel` and the `DDatePicker` time list now share one internal `MobileDrawer` on phones instead of three copies of the same markup, motion, safe-area padding and scroll lock. Behavior is unchanged except that pressing the backdrop calls `onClose` / `onOpenChange` once instead of twice (DIG-57).
+
 ## 2.2.0 - 2026-12-24
 
 ### Added

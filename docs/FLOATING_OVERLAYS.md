@@ -86,3 +86,17 @@ The shared engine:
 ## Component guidance
 
 Choose `reposition` for compact interactions where the user's input/search state should survive a small scroll. Choose `close` for transient menus or large overlays where preserving a detached-looking surface is worse than dismissing it. Use `lock` only when scrolling itself conflicts with the interaction.
+
+## Adaptive presentation (phones)
+
+One breakpoint decides it: `useIsMobileOverlay()` (`max-width: 639px`). Do not add another media query or breakpoint constant to a component.
+
+| Surface | Desktop and tablet | Phone (<= 639px) |
+|---|---|---|
+| `DDropdown` and everything built on it (`DSelect`, `DSelectFilter`, `DCombobox`, `DAutocomplete`, `DRangeDatePicker`, `DDataTable` action menus, `DFilterBar`, `DTimePicker`, `DExportButton`) | anchored floating panel | bottom drawer |
+| `DDatePicker` time list, `DNotificationPanel` | anchored panel | bottom drawer |
+| `DDialog` | centred modal | bottom-aligned modal |
+| `DSheet` | modal rising from the bottom | same |
+| `DTooltip`, tiny menus such as a page-size picker | anchored | anchored (touch targets already large enough) |
+
+Two building blocks, no third: `MobileDrawer` (internal) is the drawer surface of anchored overlays, with backdrop, motion, safe-area padding, handle and page scroll lock. Roles, focus and dismissal stay with the owning component. `DSheet` (public, on `DialogRoot`) is the modal sheet for app content. A new adaptive overlay uses one of these and never ships its own mobile markup, motion or scroll lock.
