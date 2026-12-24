@@ -2,21 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "../../cn";
 import type { SelectOption } from "../../select";
-
-function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      className="size-4 shrink-0"
-      aria-hidden="true"
-    >
-      <path d="m5 12 5 5L20 7" />
-    </svg>
-  );
-}
+import { CheckIcon } from "../icons";
 
 export interface ComboboxListProps {
   id: string;
@@ -103,7 +89,7 @@ export function ComboboxList({
                 <span className="min-w-0 flex-1">
                   {renderOption ? renderOption(option, selected) : option.label}
                 </span>
-                {multi && selected ? <CheckIcon /> : null}
+                {multi && selected ? <CheckIcon className="size-4 shrink-0" /> : null}
               </button>
             );
           })}

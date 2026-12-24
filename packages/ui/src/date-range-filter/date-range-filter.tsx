@@ -9,6 +9,7 @@ export interface DateRangeFilterProps {
   onClear?: () => void;
 }
 
+/** @deprecated Use `DRangeDatePicker` inside `DFilterBar` instead. Removed in the next major release. */
 export function DDateRangeFilter({ from, to, onFromChange, onToChange, onClear }: DateRangeFilterProps) {
   const { t } = useDLocalization();
   return (

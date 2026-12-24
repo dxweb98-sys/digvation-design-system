@@ -29,6 +29,17 @@ export interface ThemeTokens {
   accentSky?: string;
   accentLavender?: string;
   accentCoral?: string;
+  successSoft?: string;
+  successSoftText?: string;
+  warningSoft?: string;
+  warningSoftText?: string;
+  dangerSoft?: string;
+  dangerSoftText?: string;
+  infoSoft?: string;
+  infoSoftText?: string;
+  neutralSoft?: string;
+  neutralSoftText?: string;
+  neutralDot?: string;
   radiusControl?: string;
   radiusCard?: string;
   radiusPanel?: string;
@@ -106,6 +117,17 @@ const variableMap: Record<keyof ThemeTokens, string> = {
   accentSky: '--color-accent-sky',
   accentLavender: '--color-accent-lavender',
   accentCoral: '--color-accent-coral',
+  successSoft: '--color-success-soft',
+  successSoftText: '--color-success-soft-text',
+  warningSoft: '--color-warning-soft',
+  warningSoftText: '--color-warning-soft-text',
+  dangerSoft: '--color-danger-soft',
+  dangerSoftText: '--color-danger-soft-text',
+  infoSoft: '--color-info-soft',
+  infoSoftText: '--color-info-soft-text',
+  neutralSoft: '--color-neutral-soft',
+  neutralSoftText: '--color-neutral-soft-text',
+  neutralDot: '--color-neutral-dot',
   radiusControl: '--radius-control',
   radiusCard: '--radius-card',
   radiusPanel: '--radius-panel',
@@ -142,6 +164,17 @@ export const defaultThemeTokens: Required<ThemeTokens> = {
   accentSky: '#b9d8ef',
   accentLavender: '#cec4f5',
   accentCoral: '#f3a08b',
+  successSoft: '#e9f5ee',
+  successSoftText: '#14773d',
+  warningSoft: '#fef5e7',
+  warningSoftText: '#9a5b00',
+  dangerSoft: '#fceaea',
+  dangerSoftText: '#b42323',
+  infoSoft: '#e8f0fe',
+  infoSoftText: '#0952c8',
+  neutralSoft: '#efeff0',
+  neutralSoftText: '#4b5262',
+  neutralDot: '#9aa1af',
   radiusControl: '8px',
   radiusCard: '16px',
   radiusPanel: '16px',
