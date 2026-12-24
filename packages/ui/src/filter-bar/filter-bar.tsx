@@ -17,7 +17,7 @@ export function DFilterBar({ className, children, ...props }: FilterBarProps) {
     <div
       role="group"
       data-ds-component="filter-bar"
-      className={cn("flex flex-wrap items-center gap-2", className)}
+      className={cn("grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center", className)}
       {...props}
     >
       {children}
