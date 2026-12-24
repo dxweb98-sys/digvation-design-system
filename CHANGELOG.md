@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2.2.0 - 2026-12-24
+
 ### Added
 - `DCardLink`, `DListRow`, `DCardList`, `DFindingList`, `DAskBox`, `DAnswerPanel` for dashboard cards, plus `list` and `insight` skeletons on `DChartFrame` (DIG-315).
 - `DChartCompare` (compare-period select with `labelled` and `placement`) and `DLineChart` `formatTooltipTitle`.
