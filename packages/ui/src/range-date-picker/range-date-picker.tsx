@@ -1,4 +1,11 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { cn } from "../cn";
 import {
@@ -11,6 +18,12 @@ import {
   getLocalizedWeekdayNames,
   useDLocalization,
 } from "../localization";
+import {
+  isDayDisabled,
+  isMonthDisabled,
+  type DateBounds,
+} from "../internal/date-bounds";
+import { MonthYearHeader, MonthYearView } from "../internal/month-year-view";
 import { INPUT_SIZE_STYLES, type InputSize } from "../shared";
 
 export interface DateRangeValue {
@@ -29,6 +42,16 @@ export interface RangeDatePickerProps {
   clearable?: boolean;
   containerClassName?: string;
   scrollBehavior?: FloatingScrollBehavior;
+  /** Earliest selectable day (YYYY-MM-DD). Quick ranges are clamped to it. */
+  minDate?: string;
+  /** Latest selectable day (YYYY-MM-DD). Quick ranges are clamped to it. */
+  maxDate?: string;
+  /** Extra rule for disabling days. A range start or end cannot be a disabled day. */
+  isDateDisabled?: (date: Date) => boolean;
+  /** Also reject a range that spans a disabled day in between. Default false. */
+  disallowDisabledInRange?: boolean;
+  /** Clicking a month header opens a month and year selector. Default true. */
+  showMonthYearPicker?: boolean;
 }
 
 const formatDate = (date: Date) =>
@@ -129,9 +152,11 @@ function getQuickActive(
   type: QuickRangeType,
   start?: Date | null,
   end?: Date | null,
+  limits: RangeLimits = {},
 ) {
   if (type === "all_time") return !start && !end;
-  const target = quickRange(type);
+  const target = resolveQuick(type, limits);
+  if (!target) return false;
   return isSameDate(start, target.start) && isSameDate(end, target.end);
 }
 
@@ -202,13 +227,50 @@ function CheckIcon() {
   );
 }
 
+type RangeLimits = DateBounds & { disallowDisabledInRange?: boolean };
+
+/** A quick range clamped to min/max; null when nothing selectable is left (the preset is then disabled). */
+function resolveQuick(type: QuickRangeType, limits: RangeLimits) {
+  const range = quickRange(type);
+  if (type === "all_time") {
+    return limits.minDate || limits.maxDate ? null : range;
+  }
+  let { start, end } = range;
+  if (!start || !end) return null;
+  const min = parseDate(limits.minDate?.split("T")[0]);
+  const max = parseDate(limits.maxDate?.split("T")[0]);
+  if (min && start < min) start = min;
+  if (max && end > max) end = max;
+  if (start > end) return null;
+  return { start, end };
+}
+
 function RangeDropdownContent({
   value,
   onChange,
+  minDate,
+  maxDate,
+  isDateDisabled,
+  disallowDisabledInRange = false,
+  showMonthYearPicker = true,
 }: {
   value?: DateRangeValue;
   onChange?: (value: DateRangeValue) => void;
-}) {
+} & RangeLimits & { showMonthYearPicker?: boolean }) {
+  const limits: RangeLimits = {
+    minDate,
+    maxDate,
+    isDateDisabled,
+    disallowDisabledInRange,
+  };
+  const [monthYearSide, setMonthYearSide] = useState<"left" | "right" | null>(
+    null,
+  );
+  const headerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const closeMonthYear = (side: "left" | "right") => {
+    setMonthYearSide(null);
+    setTimeout(() => headerRefs.current[side]?.focus(), 0);
+  };
   const close = useDropdownClose();
   const { locale, t } = useDLocalization();
   const days = useMemo(
@@ -239,9 +301,26 @@ function RangeDropdownContent({
     syncTempFromValue();
   }, [value?.start, value?.end]);
 
+  const hasDisabledBetween = (from: Date, to: Date) => {
+    for (
+      let day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
+      day < to;
+      day.setDate(day.getDate() + 1)
+    ) {
+      if (isDayDisabled(day, limits)) return true;
+    }
+    return false;
+  };
   const selectDate = (date: Date) => {
+    if (isDayDisabled(date, limits)) return;
     setQuickType(null);
-    if (!tempStart || tempEnd || date < tempStart) {
+    const spansDisabled =
+      disallowDisabledInRange &&
+      tempStart &&
+      !tempEnd &&
+      date >= tempStart &&
+      hasDisabledBetween(tempStart, date);
+    if (!tempStart || tempEnd || date < tempStart || spansDisabled) {
       setTempStart(date);
       setTempEnd(null);
       setLeftMonth(startOfMonth(date));
@@ -250,7 +329,8 @@ function RangeDropdownContent({
     setTempEnd(date);
   };
   const selectQuick = (type: QuickRangeType) => {
-    const range = quickRange(type);
+    const range = resolveQuick(type, limits);
+    if (!range) return;
     setQuickType(type);
     setTempStart(range.start);
     setTempEnd(range.end);
@@ -272,6 +352,28 @@ function RangeDropdownContent({
     const month = monthDate.getMonth();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const firstDay = new Date(year, month, 1).getDay();
+    if (monthYearSide === side) {
+      return (
+        <div className="min-w-0 flex-1">
+          <MonthYearView
+            year={year}
+            month={month}
+            months={months}
+            today={today}
+            minDate={minDate}
+            maxDate={maxDate}
+            onClose={() => closeMonthYear(side)}
+            onSelect={(nextYear, nextMonth) => {
+              // The right month always follows the left one (right = left + 1).
+              setLeftMonth(
+                new Date(nextYear, nextMonth - (side === "right" ? 1 : 0), 1),
+              );
+              closeMonthYear(side);
+            }}
+          />
+        </div>
+      );
+    }
     return (
       <div className="min-w-0 flex-1">
         <div className="mb-2 flex items-center justify-between">
@@ -279,23 +381,48 @@ function RangeDropdownContent({
             <button
               type="button"
               aria-label={t("common.previousMonth")}
+              disabled={isMonthDisabled(
+                addMonth(leftMonth, -1).getFullYear(),
+                addMonth(leftMonth, -1).getMonth(),
+                limits,
+              )}
               onClick={() => setLeftMonth((prev) => addMonth(prev, -1))}
-              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted)"
+              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
             >
               <ChevronIcon direction="left" />
             </button>
           ) : (
             <div className="size-7" />
           )}
-          <span className="text-xs font-semibold text-(--color-text) sm:text-sm">
-            {months[month]} {year}
-          </span>
+          {showMonthYearPicker ? (
+            <MonthYearHeader
+              buttonRef={(node) => {
+                headerRefs.current[side] = node;
+              }}
+              expanded={monthYearSide === side}
+              onToggle={() =>
+                setMonthYearSide((current) => (current === side ? null : side))
+              }
+              className="text-xs font-semibold text-(--color-text) sm:text-sm"
+            >
+              {months[month]} {year}
+            </MonthYearHeader>
+          ) : (
+            <span className="text-xs font-semibold text-(--color-text) sm:text-sm">
+              {months[month]} {year}
+            </span>
+          )}
           {side === "right" ? (
             <button
               type="button"
               aria-label={t("common.nextMonth")}
+              disabled={isMonthDisabled(
+                addMonth(rightMonth, 1).getFullYear(),
+                addMonth(rightMonth, 1).getMonth(),
+                limits,
+              )}
               onClick={() => setLeftMonth((prev) => addMonth(prev, 1))}
-              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted)"
+              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
             >
               <ChevronIcon direction="right" />
             </button>
@@ -303,8 +430,13 @@ function RangeDropdownContent({
             <button
               type="button"
               aria-label={t("common.nextMonth")}
+              disabled={isMonthDisabled(
+                addMonth(rightMonth, 1).getFullYear(),
+                addMonth(rightMonth, 1).getMonth(),
+                limits,
+              )}
               onClick={() => setLeftMonth((prev) => addMonth(prev, 1))}
-              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted) sm:invisible"
+              className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent sm:invisible"
             >
               <ChevronIcon direction="right" />
             </button>
@@ -330,13 +462,15 @@ function RangeDropdownContent({
               tempStart && tempEnd && date > tempStart && date < tempEnd,
             );
             const isToday = isSameDate(date, today);
+            const dayDisabled = isDayDisabled(date, limits);
             return (
               <button
                 key={`${side}-${formatDate(date)}`}
                 type="button"
+                disabled={dayDisabled}
                 onClick={() => selectDate(date)}
                 className={cn(
-                  "cursor-pointer h-8 rounded-md text-xs transition-colors sm:h-8 sm:text-sm",
+                  "cursor-pointer h-8 rounded-md text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent sm:h-8 sm:text-sm",
                   selected && "bg-(--color-brand) font-semibold text-white",
                   !selected &&
                     inRange &&
@@ -377,10 +511,11 @@ function RangeDropdownContent({
             <button
               key={type}
               type="button"
+              disabled={!resolveQuick(type, limits)}
               onClick={() => selectQuick(type)}
               className={cn(
-                "cursor-pointer min-h-8 rounded-lg px-2 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors",
-                getQuickActive(type, tempStart, tempEnd)
+                "cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 min-h-8 rounded-lg px-2 py-1.5 text-center text-[11px] font-medium leading-tight transition-colors",
+                getQuickActive(type, tempStart, tempEnd, limits)
                   ? "bg-(--color-brand)/10 text-(--color-brand)"
                   : "bg-(--color-surface-muted)/55 text-(--color-text-muted) hover:bg-(--color-surface-muted) hover:text-(--color-text)",
               )}
@@ -436,6 +571,11 @@ export function DRangeDatePicker({
   clearable = true,
   containerClassName,
   scrollBehavior = "close",
+  minDate,
+  maxDate,
+  isDateDisabled,
+  disallowDisabledInRange = false,
+  showMonthYearPicker = true,
 }: RangeDatePickerProps) {
   const id = useId();
   const { locale, t } = useDLocalization();
@@ -546,7 +686,15 @@ export function DRangeDatePicker({
           </button>
         )}
       >
-        <RangeDropdownContent value={value} onChange={onChange} />
+        <RangeDropdownContent
+          value={value}
+          onChange={onChange}
+          minDate={minDate}
+          maxDate={maxDate}
+          isDateDisabled={isDateDisabled}
+          disallowDisabledInRange={disallowDisabledInRange}
+          showMonthYearPicker={showMonthYearPicker}
+        />
       </DDropdown>
 
       {error ? <p className="text-xs text-(--color-danger)">{error}</p> : null}

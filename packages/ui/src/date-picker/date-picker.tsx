@@ -19,6 +19,8 @@ import {
   useIsMobileOverlay,
   usePresence,
 } from "../internal/overlay/use-overlay";
+import { isDayDisabled } from "../internal/date-bounds";
+import { MonthYearHeader, MonthYearView } from "../internal/month-year-view";
 import { lockDocumentScroll } from "../internal/scroll-lock";
 import { TimePickerPanel } from "../internal/time/time-picker-panel";
 import {
@@ -181,6 +183,10 @@ export interface DatePickerProps {
   containerClassName?: string;
   minDate?: string;
   maxDate?: string;
+  /** Extra rule for disabling days (weekends, holidays, already booked). Does not disable whole months or years. */
+  isDateDisabled?: (date: Date) => boolean;
+  /** Clicking the month header opens a month and year selector. Default true. */
+  showMonthYearPicker?: boolean;
   size?: InputSize;
   variant?: DatePickerVariant;
   minuteStep?: DatePickerMinuteStep;
@@ -499,9 +505,19 @@ function DatePickerContent({
   onChange,
   minDate,
   maxDate,
+  isDateDisabled,
+  showMonthYearPicker = true,
   variant,
   minuteStep,
-}: Pick<DatePickerProps, "value" | "onChange" | "minDate" | "maxDate"> & {
+}: Pick<
+  DatePickerProps,
+  | "value"
+  | "onChange"
+  | "minDate"
+  | "maxDate"
+  | "isDateDisabled"
+  | "showMonthYearPicker"
+> & {
   variant: DatePickerVariant;
   minuteStep: DatePickerMinuteStep;
 }) {
@@ -539,6 +555,9 @@ function DatePickerContent({
   const [draftDate, setDraftDate] = useState(selectedDateValue);
   const [draftTime, setDraftTime] = useState(selectedTimeValue);
   const [timePopoverOpen, setTimePopoverOpen] = useState(false);
+  const [monthYearOpen, setMonthYearOpen] = useState(false);
+  const headerRef = useRef<HTMLButtonElement>(null);
+  const bounds = { minDate, maxDate, isDateDisabled };
   const isMobile = useIsMobileOverlay();
   const timeDrawerMounted = usePresence(timePopoverOpen && isMobile, 220);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -567,15 +586,15 @@ function DatePickerContent({
     setViewYear(next.getFullYear());
   };
 
+  const closeMonthYear = () => {
+    setMonthYearOpen(false);
+    setTimeout(() => headerRef.current?.focus(), 0);
+  };
+
   const selectDate = (day: number) => {
     const next = toValue(viewYear, viewMonth, day);
 
-    if (
-      (minDate && compareDateValue(next, minDate) < 0) ||
-      (maxDate && compareDateValue(next, maxDate) > 0)
-    ) {
-      return;
-    }
+    if (isDayDisabled(new Date(viewYear, viewMonth, day), bounds)) return;
 
     if (variant === "date") {
       onChange?.(next);
@@ -592,9 +611,7 @@ function DatePickerContent({
     today.getDate(),
   );
 
-  const todayDisabled =
-    Boolean(minDate && compareDateValue(todayValue, minDate) < 0) ||
-    Boolean(maxDate && compareDateValue(todayValue, maxDate) > 0);
+  const todayDisabled = isDayDisabled(today, bounds);
 
   const selectToday = () => {
     if (todayDisabled) return;
@@ -639,6 +656,23 @@ function DatePickerContent({
       <div className="flex max-h-[min(560px,calc(100dvh-24px))] flex-col overflow-hidden rounded-(--radius-card) bg-(--color-surface)">
         {/* Only this body is allowed to scroll on a short viewport. */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+          {monthYearOpen ? (
+            <MonthYearView
+              year={viewYear}
+              month={viewMonth}
+              months={months}
+              today={today}
+              minDate={minDate}
+              maxDate={maxDate}
+              onClose={closeMonthYear}
+              onSelect={(year, month) => {
+                setViewYear(year);
+                setViewMonth(month);
+                closeMonthYear();
+              }}
+            />
+          ) : (
+            <>
           <div className="mb-2 flex items-center justify-between">
             <button
               type="button"
@@ -649,9 +683,20 @@ function DatePickerContent({
               <ChevronLeftIcon />
             </button>
 
-            <span className="text-sm font-medium text-(--color-text)">
-              {months[viewMonth]} {viewYear}
-            </span>
+            {showMonthYearPicker ? (
+              <MonthYearHeader
+                buttonRef={headerRef}
+                expanded={monthYearOpen}
+                onToggle={() => setMonthYearOpen((open) => !open)}
+                className="text-sm font-medium text-(--color-text)"
+              >
+                {months[viewMonth]} {viewYear}
+              </MonthYearHeader>
+            ) : (
+              <span className="text-sm font-medium text-(--color-text)">
+                {months[viewMonth]} {viewYear}
+              </span>
+            )}
 
             <button
               type="button"
@@ -684,11 +729,10 @@ function DatePickerContent({
                   (variant === "date" ? selectedDateValue : draftDate) ===
                   dateValue;
 
-                const outside =
-                  Boolean(
-                    minDate && compareDateValue(dateValue, minDate) < 0,
-                  ) ||
-                  Boolean(maxDate && compareDateValue(dateValue, maxDate) > 0);
+                const outside = isDayDisabled(
+                  new Date(viewYear, viewMonth, day),
+                  bounds,
+                );
 
                 return (
                   <button
@@ -708,6 +752,9 @@ function DatePickerContent({
               },
             )}
           </div>
+
+            </>
+          )}
 
           {variant !== "date" ? (
             <div className="mt-3 border-t border-(--color-border) pt-3">
@@ -830,6 +877,8 @@ export function DDatePicker({
   containerClassName,
   minDate,
   maxDate,
+  isDateDisabled,
+  showMonthYearPicker = true,
   size = "md",
   variant = "date",
   minuteStep = 1,
@@ -912,6 +961,8 @@ export function DDatePicker({
           onChange={onChange}
           minDate={minDate}
           maxDate={maxDate}
+          isDateDisabled={isDateDisabled}
+          showMonthYearPicker={showMonthYearPicker}
           variant={variant}
           minuteStep={minuteStep}
         />
