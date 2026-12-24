@@ -682,7 +682,7 @@ function FormExamples() {
         id="filters"
         title="Filter bar"
         apiName="FilterBarProps"
-        description="Wadah layout saja untuk filter di header page atau slot filters DDataTable. Isinya kontrol D* milik consumer."
+        description="Wadah layout saja untuk filter di header page atau slot filters DDataTable. Isinya kontrol D* milik consumer. Mobile menumpuk penuh, tablet 2 kolom, desktop sebaris."
         preview={
           <DFilterBar aria-label="Filters">
             <DSelect
@@ -1205,6 +1205,8 @@ function DisplayExamples() {
   const [sortBy, setSortBy] = useState("name");
   const [dir, setDir] = useState<"asc" | "desc">("asc");
   const [query, setQuery] = useState("");
+  const [tableFilter, setTableFilter] = useState<string | number | null>("all");
+  const [tableRange, setTableRange] = useState({ start: "", end: "" });
   return (
     <>
       <DocSection
@@ -1368,6 +1370,38 @@ function DisplayExamples() {
             searchable
             searchValue={query}
             onSearchChange={setQuery}
+            headerActions={<DButton>Tambah proyek</DButton>}
+            filters={
+              <DFilterBar aria-label="Filter proyek">
+                <DSelect
+                  label="Kategori"
+                  value={tableFilter}
+                  onChange={setTableFilter}
+                  options={[
+                    { label: "Semua", value: "all" },
+                    { label: "Produk", value: "product" },
+                    { label: "Layanan", value: "service" },
+                  ]}
+                />
+                <DSelect
+                  label="Status"
+                  value={tableFilter}
+                  onChange={setTableFilter}
+                  options={[
+                    { label: "Semua", value: "all" },
+                    { label: "Aktif", value: "product" },
+                    { label: "Arsip", value: "service" },
+                  ]}
+                />
+                <DRangeDatePicker
+                  label="Periode"
+                  value={tableRange}
+                  onChange={(next) =>
+                    setTableRange({ start: next.start ?? "", end: next.end ?? "" })
+                  }
+                />
+              </DFilterBar>
+            }
             sortBy={sortBy}
             sortDirection={dir}
             onSort={(key, next) => {

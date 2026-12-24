@@ -558,6 +558,7 @@ export function DRangeDatePicker({
       ) : null}
 
       <DDropdown
+        className="max-w-full"
         placement="bottom-end"
         contentRole="dialog"
         contentPadding={false}

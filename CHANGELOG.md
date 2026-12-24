@@ -6,6 +6,10 @@
 - `DRangeDatePicker` summary and `DDateRangeFilter` separator use a plain hyphen instead of an em dash.
 - Motion tokens: every built-in animation and transition now reads its duration and easing from CSS variables (`--motion-duration-fast|short|base|medium|enter|slow|sheet|slower|long|shimmer`, `--motion-stagger-step`, `--motion-ease-out|in|in-out|enter|exit`) instead of hard-coded values. Effective values are unchanged. `prefers-reduced-motion` collapses every token duration to 1ms in one place; per-component reduced-motion rules stay. Override with plain CSS; the tokens are intentionally not part of `ThemeTokens`.
 
+### Fixed
+- `DDataTable` toolbar keeps search, filter trigger and the header action on one row on narrow screens (the search field shrinks first) instead of pushing the action to a second row; the expanded filter area no longer overflows the card.
+- `DFilterBar` stacks controls full width on mobile, uses two columns on tablet and keeps the wrapping inline layout from `lg`. `DRangeDatePicker` trigger now respects a narrow container.
+
 ### Added
 - `DNumberTicker` and `useAnimatedNumber`: numbers count up on first appearance and on every value change, starting from the number currently shown (a new value retargets the running animation, no queue). Assistive tech always reads the final formatted value; `prefers-reduced-motion` shows it immediately. `DStatCard` ticks any numeric `value` (optional `formatValue`), `DDonutChart` a numeric `total.value` with `total.format`, and `DBarList` ticks its values (donut and bar list only with `animate`).
 - `DDataTable` `animate` and `DBarList` `animate` stagger rows in (first 8 only, `--motion-stagger-step` apart). Default off.

@@ -54,22 +54,46 @@ describe("DDataTable action menu", () => {
 });
 
 describe("DDataTable toolbar", () => {
-  it("keeps search/filters and headerActions in one wrapping row", () => {
-    render(
-      <DDataTable<Row>
-        columns={columns}
-        data={rows}
-        rowKey="id"
-        searchable
-        filters={<div>filter body</div>}
-        headerActions={<button type="button">Add item</button>}
-      />,
-    );
+  const add = <button type="button">Add item</button>;
 
+  it("keeps search, filter trigger and headerActions on one row that never wraps the action", () => {
+    render(<DDataTable<Row> columns={columns} data={rows} rowKey="id" searchable filters={<div>filter body</div>} headerActions={add} />);
     const actions = screen.getByRole("button", { name: "Add item" }).parentElement;
     const row = actions?.parentElement;
-    expect(row?.className).toContain("flex-wrap");
-    expect(actions?.className).not.toContain("w-full");
+    expect(row?.className).not.toContain("flex-wrap");
+    expect(actions?.className).toContain("shrink-0");
     expect(row?.children).toHaveLength(2);
+    const group = row?.firstElementChild;
+    expect(group?.className).toContain("min-w-0");
+    expect(group?.className).toContain("flex-1");
+    expect(group?.querySelector("button[aria-label]")?.className).toContain("shrink-0");
+  });
+
+  it("tab order is search, filter trigger, header action", () => {
+    render(<DDataTable<Row> columns={columns} data={rows} rowKey="id" searchable filters={<div>filter body</div>} headerActions={add} />);
+    const order = [...document.querySelectorAll("button, input")].map((el) => el.getAttribute("aria-label") ?? el.textContent);
+    expect(order.indexOf("Add item")).toBeGreaterThan(order.findIndex((label) => /filter/i.test(String(label))));
+  });
+
+  it("expands and collapses the filter region and gives a filter bar the full width", () => {
+    render(
+      <DDataTable<Row> columns={columns} data={rows} rowKey="id" filters={<div data-ds-component="filter-bar">filter body</div>} />,
+    );
+    const body = screen.getByText("filter body");
+    expect(body.parentElement?.className).toContain("filter-bar]]:w-full");
+    expect(body.closest(".grid")?.className).toContain("grid-rows-[0fr]");
+    fireEvent.click(screen.getByRole("button", { name: /filter/i }));
+    expect(body.closest(".grid")?.className).toContain("grid-rows-[1fr]");
+    fireEvent.click(screen.getByRole("button", { name: /filter/i }));
+    expect(body.closest(".grid")?.className).toContain("grid-rows-[0fr]");
+  });
+
+  it("renders only what is provided", () => {
+    const { container, rerender } = render(<DDataTable<Row> columns={columns} data={rows} rowKey="id" headerActions={add} />);
+    expect(screen.getByRole("button", { name: "Add item" })).toBeTruthy();
+    expect(container.querySelector("button[aria-label]")).toBeNull();
+    rerender(<DDataTable<Row> columns={columns} data={rows} rowKey="id" />);
+    expect(container.querySelector("[data-ds-component='search-input']")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add item" })).toBeNull();
   });
 });
