@@ -9,11 +9,11 @@ The docs app (`apps/docs`) is a static Vite build and is deployed with Cloudflar
 | Production branch | `main` (updates on each release) |
 | Preview branches | `develop` and pull requests (one preview URL each) |
 | Root directory | repository root |
-| Build command | `npm ci && npm run build` |
+| Build command | `npm ci && npm run build:pages` |
 | Build output directory | `apps/docs/dist` |
 | Node version | 20 (read from `.nvmrc`) |
 
-`npm run build` builds `@digvation/ui` first, then the docs, so no extra step is needed. Routing is hash based, so no redirect rules are required.
+`build:pages` restores Rollup's Linux native package first (the lockfile was generated on Windows, npm/cli#4828; CI does the same), then runs `npm run build`, which builds `@digvation/ui` and then the docs. Routing is hash based, so no redirect rules are required.
 
 ## Custom domain
 
