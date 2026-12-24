@@ -2,34 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { cn } from "../cn";
 import { useDLocalization } from "../localization";
-
-function SearchIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-3.5"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-4-4" />
-    </svg>
-  );
-}
-function ClearIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-3.5"
-    >
-      <path d="m18 6-12 12M6 6l12 12" />
-    </svg>
-  );
-}
+import { SearchIcon, XIcon } from "../internal/icons";
 
 export interface SearchInputProps {
   value: string;
@@ -125,7 +98,7 @@ export function DSearchInput({
     >
       <div className="relative block w-full sm:hidden">
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-(--color-text-muted)">
-          <SearchIcon />
+          <SearchIcon className="size-3.5" />
         </span>
         <input
           type="text"
@@ -144,7 +117,7 @@ export function DSearchInput({
             onClick={clearSearch}
             className="absolute right-2 top-1/2 -translate-y-1/2 appearance-none cursor-pointer flex size-5 shrink-0 items-center justify-center self-center rounded-md hover:bg-(--color-surface-muted) text-(--color-text-muted) transition-colors"
           >
-            <ClearIcon />
+            <XIcon className="size-3.5" />
           </button>
         ) : null}
       </div>
@@ -171,7 +144,7 @@ export function DSearchInput({
               active ? "left-3" : "left-1/2 -translate-x-1/2",
             )}
           >
-            <SearchIcon />
+            <SearchIcon className="size-3.5" />
           </span>
           <input
             ref={desktopInputRef}
@@ -201,7 +174,7 @@ export function DSearchInput({
               }}
               className="absolute right-2 top-1/2 -translate-y-1/2 appearance-none cursor-pointer flex size-5 shrink-0 items-center justify-center self-center rounded-md hover:bg-(--color-surface-muted) text-(--color-text-muted) transition-colors"
             >
-              <ClearIcon />
+              <XIcon className="size-3.5" />
             </button>
           ) : null}
         </div>

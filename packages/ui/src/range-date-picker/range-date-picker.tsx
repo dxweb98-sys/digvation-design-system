@@ -12,6 +12,7 @@ import {
   useDLocalization,
 } from "../localization";
 import { INPUT_SIZE_STYLES, type InputSize } from "../shared";
+import { ChevronLeftIcon, ChevronRightIcon, CalendarIcon, ChevronDownIcon, XIcon, CheckIcon } from "../internal/icons";
 
 export interface DateRangeValue {
   start?: string;
@@ -135,73 +136,6 @@ function getQuickActive(
   return isSameDate(start, target.start) && isSameDate(end, target.end);
 }
 
-function ChevronIcon({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-4"
-    >
-      <path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
-    </svg>
-  );
-}
-function CalendarIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-4"
-    >
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M16 3v4M8 3v4M3 10h18" />
-    </svg>
-  );
-}
-function ChevronDownIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className={cn("size-3.5 transition-transform", open && "rotate-180")}
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-function ClearIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-3.5"
-    >
-      <path d="m18 6-12 12M6 6l12 12" />
-    </svg>
-  );
-}
-function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      className="size-3.5"
-    >
-      <path d="m5 12 4 4L19 6" />
-    </svg>
-  );
-}
-
 function RangeDropdownContent({
   value,
   onChange,
@@ -282,7 +216,7 @@ function RangeDropdownContent({
               onClick={() => setLeftMonth((prev) => addMonth(prev, -1))}
               className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted)"
             >
-              <ChevronIcon direction="left" />
+              <ChevronLeftIcon className="size-4" />
             </button>
           ) : (
             <div className="size-7" />
@@ -297,7 +231,7 @@ function RangeDropdownContent({
               onClick={() => setLeftMonth((prev) => addMonth(prev, 1))}
               className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted)"
             >
-              <ChevronIcon direction="right" />
+              <ChevronRightIcon className="size-4" />
             </button>
           ) : (
             <button
@@ -306,7 +240,7 @@ function RangeDropdownContent({
               onClick={() => setLeftMonth((prev) => addMonth(prev, 1))}
               className="cursor-pointer flex size-7 items-center justify-center rounded-lg text-(--color-text-muted) hover:bg-(--color-surface-muted) sm:invisible"
             >
-              <ChevronIcon direction="right" />
+              <ChevronRightIcon className="size-4" />
             </button>
           )}
         </div>
@@ -415,7 +349,7 @@ function RangeDropdownContent({
             onClick={apply}
             className="cursor-pointer inline-flex h-8 items-center gap-1.5 rounded-lg bg-(--color-brand) px-3 text-xs font-semibold text-white hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <CheckIcon />
+            <CheckIcon className="size-3.5" />
             {t("common.apply")}
           </button>
         </div>
@@ -507,7 +441,7 @@ export function DRangeDatePicker({
             )}
           >
             <span className="flex size-4 shrink-0 items-center justify-center text-(--color-text-muted)">
-              <CalendarIcon />
+              <CalendarIcon className="size-4" />
             </span>
 
             <span className="min-w-0 flex-1 truncate whitespace-nowrap">
@@ -534,13 +468,13 @@ export function DRangeDatePicker({
                 }}
                 className="flex size-4 shrink-0 items-center justify-center self-center rounded-md hover:bg-(--color-surface-muted) cursor-pointer text-(--color-text-muted) transition-colors"
               >
-                <ClearIcon />
+                <XIcon className="size-3.5" />
               </span>
             ) : null}
 
             {!disabled ? (
               <span className="flex size-4 shrink-0 items-center justify-center self-center rounded-md hover:bg-(--color-surface-muted) cursor-pointer text-(--color-text-muted) transition-colors">
-                <ChevronDownIcon open={open} />
+                <ChevronDownIcon className={cn("size-3.5 transition-transform", open && "rotate-180")} />
               </span>
             ) : null}
           </button>
