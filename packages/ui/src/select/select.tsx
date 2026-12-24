@@ -337,7 +337,7 @@ export const DSelect = forwardRef<HTMLButtonElement, SelectProps>(
                 aria-controls={`${id}-listbox`}
                 onKeyDown={handleTriggerKeyDown}
                 className={cn(
-                  "cursor-pointer flex w-full items-center rounded-(--radius-control) border bg-(--color-surface) text-left transition-colors duration-150 focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
+                  "cursor-pointer flex w-full items-center rounded-(--radius-control) border bg-(--color-surface) text-left transition-colors duration-(--motion-duration-fast) focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
                   s.input,
                   error ? "border-(--color-danger)" : "border-(--color-border)",
                   selected

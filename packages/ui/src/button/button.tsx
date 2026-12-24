@@ -75,7 +75,7 @@ export const DButton = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         className={cn(
-          "cursor-pointer inline-flex items-center justify-center rounded-(--radius-control) font-medium transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background) active:scale-[0.98] motion-reduce:transform-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+          "cursor-pointer inline-flex items-center justify-center rounded-(--radius-control) font-medium transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-(--motion-duration-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-focus)/25 focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background) active:scale-[0.98] motion-reduce:transform-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
           variantClasses[variant],
           variant !== "link" && sizeClasses[size],
           variant === "link" && size === "sm" && "text-xs",

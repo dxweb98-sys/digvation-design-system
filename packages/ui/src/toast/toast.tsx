@@ -239,7 +239,7 @@ export function DToastContainer({
             key={toast.id}
             role="status"
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-lg border px-4 py-3 shadow-lg backdrop-blur-sm animate-[toast-in_180ms_ease-out]",
+              "pointer-events-auto flex items-start gap-3 rounded-lg border px-4 py-3 shadow-lg backdrop-blur-sm animate-[toast-in_var(--motion-duration-short)_var(--motion-ease-out)]",
               style.wrap,
             )}
           >

@@ -231,7 +231,7 @@ export function DDropdown({
                 className={cn(
                   "z-9999 min-w-35 overflow-hidden rounded-(--radius-panel) border border-(--color-border) bg-(--color-surface) shadow-(--shadow-lg) outline-none",
                   contentPadding && "py-1",
-                  positioned && "animate-[dropdown-in_150ms_ease-out]",
+                  positioned && "animate-[dropdown-in_var(--motion-duration-fast)_var(--motion-ease-out)]",
                   contentClassName,
                 )}
               >

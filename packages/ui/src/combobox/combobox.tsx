@@ -430,7 +430,7 @@ export function DCombobox({
                 aria-controls={`${id}-listbox`}
                 aria-invalid={Boolean(error) || undefined}
                 className={cn(
-                  "cursor-pointer flex w-full items-center rounded-(--radius-control) border bg-(--color-surface) text-left transition-colors duration-150 focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
+                  "cursor-pointer flex w-full items-center rounded-(--radius-control) border bg-(--color-surface) text-left transition-colors duration-(--motion-duration-fast) focus-visible:border-(--color-brand) focus:outline-none focus-visible:ring-2 focus-visible:ring-(--color-brand)/20 disabled:cursor-not-allowed disabled:bg-(--color-surface-muted) disabled:opacity-50",
                   s.input,
                   error
                     ? "border-(--color-danger)"
@@ -460,7 +460,7 @@ export function DCombobox({
                     <XIcon className="size-3.5" />
                   </span>
                 ) : null}
-                {!disabled ? <ChevronDownIcon className={cn("size-4 transition-transform duration-150", open && "rotate-180")} /> : null}
+                {!disabled ? <ChevronDownIcon className={cn("size-4 transition-transform duration-(--motion-duration-fast)", open && "rotate-180")} /> : null}
               </div>
             </div>
           ) : (

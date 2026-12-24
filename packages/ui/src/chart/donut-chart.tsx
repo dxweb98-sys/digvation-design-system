@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "../cn";
+import { DNumberTicker } from "../number-ticker";
 import { useDLocalization } from "../localization";
 import { DChartLegend } from "./chart-parts";
 import { donutArcs, roundPercents } from "./geometry";
@@ -19,7 +20,7 @@ export interface DonutSegment {
 export interface DonutChartProps {
   segments: readonly DonutSegment[];
   /** Text inside the ring; must fit the inner diameter. */
-  total?: { label: string; value: string };
+  total?: { label: string; value: string | number; format?: (n: number) => string };
   thickness?: "regular" | "thick";
   /** Degrees of visible gap between segments. Default 3. */
   gap?: number;
@@ -91,6 +92,9 @@ export function DDonutChart({
   const centre = active
     ? { label: active.label, value: active.valueLabel ?? String(active.value) }
     : total;
+  const fmt = total?.format ?? String;
+  const centreValue =
+    typeof centre?.value !== "number" ? centre?.value : animate ? <DNumberTicker value={centre.value} format={fmt} /> : fmt(centre.value);
   const legendItems = segments.map((s, i) => ({
     id: s.id,
     label: s.label,
@@ -126,7 +130,7 @@ export function DDonutChart({
                 tabIndex={0}
                 role="img"
                 aria-label={text}
-                className={cn("ds-chart-sweep cursor-pointer outline-none transition-opacity duration-150 focus-visible:[stroke-width:24] motion-reduce:transition-none", dim && "opacity-35")}
+                className={cn("ds-chart-sweep cursor-pointer outline-none transition-opacity duration-(--motion-duration-fast) focus-visible:[stroke-width:24] motion-reduce:transition-none", dim && "opacity-35")}
                 style={animate ? { animationDelay: `${i * 80}ms` } : undefined}
                 onMouseEnter={() => setActive(segment.id)}
                 onMouseLeave={() => setActive(undefined)}
@@ -141,7 +145,7 @@ export function DDonutChart({
             className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 text-center"
             style={{ width: innerDiameter, maxWidth: innerDiameter }}
           >
-            <span className="max-w-full truncate text-lg font-semibold leading-tight tabular-nums text-(--color-text)">{centre.value}</span>
+            <span className="max-w-full truncate text-lg font-semibold leading-tight tabular-nums text-(--color-text)">{centreValue}</span>
             <span className="max-w-full truncate text-xs text-(--color-text-muted)">{centre.label}</span>
           </div>
         ) : null}

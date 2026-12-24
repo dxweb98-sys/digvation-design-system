@@ -1,5 +1,7 @@
 import { useId, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../cn";
+import { useFadeAfterLoading } from "../internal/use-fade-after-loading";
+import { DNumberTicker } from "../number-ticker";
 import { useDLocalization } from "../localization";
 import { areaPath, monotonePath, type Point } from "../chart/geometry";
 import { DeltaIcon } from "../internal/delta-icon";
@@ -32,6 +34,7 @@ export interface StatCardProps
   label: string;
   /** Already formatted by the consumer (money/number). */
   value: ReactNode;
+  formatValue?: (n: number) => string;
   tone?: StatCardTone;
   /** Optional soft colour for the icon tile. No tile is drawn unless `icon` is also set. */
   accent?: StatAccent;
@@ -154,6 +157,7 @@ function Skeleton({ className }: { className: string }) {
 export function DStatCard({
   label,
   value,
+  formatValue,
   tone = "default",
   accent,
   icon,
@@ -173,6 +177,7 @@ export function DStatCard({
   const { t } = useDLocalization();
   const emphasis = tone === "emphasis";
   const interactive = Boolean(onClick || href);
+  const fade = useFadeAfterLoading(loading);
   const base = cn(
     "block w-full min-w-0 rounded-(--radius-card) p-4 text-left",
     emphasis
@@ -182,6 +187,7 @@ export function DStatCard({
       "cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-(--color-focus)/40 focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)",
     interactive && !emphasis && "hover:bg-(--color-surface-muted)/60",
     interactive && emphasis && "hover:bg-(--color-brand-hover)",
+    fade,
     className,
   );
   const common = {
@@ -231,7 +237,7 @@ export function DStatCard({
           emphasis ? "text-(--color-brand-foreground)" : "text-(--color-text)",
         )}
       >
-        {value}
+        {typeof value === "number" && formatValue ? <DNumberTicker value={value} format={formatValue} /> : value}
       </div>
       {!empty && delta ? (
         <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">

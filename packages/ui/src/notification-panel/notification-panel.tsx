@@ -264,7 +264,7 @@ export function DNotificationPanel({
         style={hasAnchor ? style : fallbackStyle}
         className={cn(
           "w-[min(24rem,calc(100vw-16px))] overflow-hidden rounded-(--radius-panel) border border-(--color-border) bg-(--color-surface) shadow-(--shadow-lg)",
-          hasAnchor && positioned && "animate-[dropdown-in_150ms_ease-out]",
+          hasAnchor && positioned && "animate-[dropdown-in_var(--motion-duration-fast)_var(--motion-ease-out)]",
           className,
         )}
       >

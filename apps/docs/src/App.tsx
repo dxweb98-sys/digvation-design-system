@@ -11,6 +11,8 @@ import {
   type ChartCompare,
   type ChartGranularity,
   DDonutChart,
+  DGaugeChart,
+  DNumberTicker,
   DLineChart,
   DStatCard,
   DStatCardGroup,
@@ -126,6 +128,8 @@ const navItems: NavItem[] = [
   { id: "toast", label: "Toast", group: "Feedback" },
   { id: "stat-card", label: "DStatCard", group: "Display" },
   { id: "chart-donut", label: "DDonutChart", group: "Display" },
+  { id: "number-ticker", label: "DNumberTicker", group: "Display" },
+  { id: "chart-gauge", label: "DGaugeChart", group: "Display" },
   { id: "chart-line", label: "DLineChart", group: "Display" },
   { id: "chart-bar-list", label: "DBarList", group: "Display" },
   { id: "progress-loading", label: "DProgress / Loading", group: "Feedback" },
@@ -735,6 +739,17 @@ function StateDemo({ children }: { children: (mode: PreviewMode) => ReactNode })
 const GRANULARITY_PERIOD: Record<ChartGranularity, string> = { day: "Per hari", week: "Per minggu", month: "Per bulan" };
 
 /** Trend card: tabs in the header, comparison chip in the legend row under the chart. */
+function TickerDemo() {
+  const [value, setValue] = useState(3402150);
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <DStatCard className="max-w-xs" label="Pendapatan" value={value} formatValue={fullIdr} />
+      <DButton onClick={() => setValue(Math.round(500000 + Math.random() * 5000000))}>Ubah nilai</DButton>
+      <DGaugeChart aria-label="Penyelesaian" size={160} value={value % 100} centerLabel={<DNumberTicker value={value % 100} format={(n) => `${n}%`} />} animate />
+    </div>
+  );
+}
+
 function TrendCardDemo({ mode }: { mode: "data" | "loading" | "empty" | "error" }) {
   const [granularity, setGranularity] = useState<ChartGranularity>("day");
   const [compare, setCompare] = useState<ChartCompare>("previous_period");
@@ -834,6 +849,50 @@ function StatChartExamples() {
           </StateDemo>
         }
         code={`<DDonutChart aria-label="Komposisi pembayaran" segments={segments} total={{ label: "Total", value: formatCompactCurrency(total, { currency, locale }) }} />`}
+      />
+      <DocSection
+        id="number-ticker"
+        title="DNumberTicker"
+        apiName="NumberTickerProps"
+        description="Angka menghitung naik saat muncul dan setiap nilainya berubah (mulai dari angka yang tampil). Teks akhir selalu dibaca screen reader; reduced motion langsung menampilkan nilai akhir."
+        preview={<TickerDemo />}
+        code={`<DNumberTicker value={3402150} format={formatFullCurrency} />\n<DStatCard label="Pendapatan" value={3402150} formatValue={fmt} />`}
+      />
+      <DocSection
+        id="chart-gauge"
+        title="DGaugeChart"
+        apiName="GaugeChartProps"
+        description="Busur 180 derajat untuk capaian persentase. Teks tengah, keterangan, nada warna, memuat dan kosong. Kartu, header dan ringkasan di bawahnya milik aplikasi."
+        preview={
+          <StateDemo>
+            {(mode) => (
+            <div className="flex flex-wrap items-start gap-6">
+              <DChartFrame title="Penyelesaian transaksi" period="Penjualan selesai hari ini" loading={mode === "loading"} skeleton="gauge" error={mode === "error"} className="w-full max-w-sm">
+                <DGaugeChart
+                  aria-label="Penyelesaian transaksi"
+                  animate
+                  value={mode === "empty" ? 0 : 96}
+                  max={mode === "empty" ? 0 : 128}
+                  empty={mode === "empty" ? "Belum ada transaksi hari ini" : undefined}
+                  centerLabel="75%"
+                  caption="96 / 128 selesai"
+                />
+                <dl className="m-0 mt-4 grid grid-cols-3 gap-2 border-t border-(--color-border) pt-4 text-xs text-(--color-text-muted)">
+                  <div><dt>Selesai</dt><dd className="m-0 mt-1 text-sm text-(--color-text)">96</dd></div>
+                  <div><dt>Berjalan</dt><dd className="m-0 mt-1 text-sm text-(--color-text)">20</dd></div>
+                  <div><dt>Dibatalkan</dt><dd className="m-0 mt-1 text-sm text-(--color-text)">12</dd></div>
+                </dl>
+              </DChartFrame>
+              <div className="flex flex-wrap items-end gap-6">
+                <DGaugeChart aria-label="Stok tersedia" size={140} thickness="regular" tone="success" value={42} centerLabel="42%" />
+                <DGaugeChart aria-label="Anggaran terpakai" size={140} thickness="regular" tone="warning" value={180} max={150} centerLabel="100%" caption="melebihi batas" roundedCaps={false} />
+                <DGaugeChart aria-label="Kosong" size={140} thickness="regular" tone="danger" value={0} centerLabel="0%" />
+              </div>
+            </div>
+            )}
+          </StateDemo>
+        }
+        code={`<DGaugeChart aria-label="Penyelesaian transaksi" value={96} max={128} centerLabel="75%" caption="96 / 128 selesai" animate />`}
       />
       <DocSection
         id="chart-line"
