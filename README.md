@@ -7,7 +7,7 @@ Reusable React + TypeScript design system for Digvation projects. The package ke
 Current stable production line:
 
 ```text
-@digvation/ui@2.0.0
+@digvation/ui@2.1.0
 ```
 
 Starting with `1.0.0`, the public `D*` component API, exported types, semantic theme contract, package exports, and documented interaction behavior are compatibility-sensitive.
@@ -48,13 +48,13 @@ See:
 After the package is available in the configured Digvation registry:
 
 ```bash
-npm install @digvation/ui@^2.0.0
+npm install @digvation/ui@^2.1.0
 ```
 
 or:
 
 ```bash
-pnpm add @digvation/ui@^2.0.0
+pnpm add @digvation/ui@^2.1.0
 ```
 
 Import the stylesheet once at the application entry/root stylesheet boundary:

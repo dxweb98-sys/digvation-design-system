@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 2.1.0 - 2026-12-24
+
 ### Added
 - `DStatCard`: delta is a tinted pill (up green, down red, flat grey with a dash) with a vector triangle; optional bottom mini trend (`trend`, 2+ points) with gradient area, two faint guide lines, a fading vertical guide and an end dot with halo, plus an optional dashed previous-period line (`trendCompare`). The curve reuses the chart monotone helper. Decorative (`aria-hidden`).
 - `DChartFrame`: `skeleton` (`trend | composition | services`) renders a card-shaped loading placeholder with the same outer size and structure, neutral greys, no text, one shimmer sweep (static under `prefers-reduced-motion`), `aria-busy` and a hidden "Memuat" label.
