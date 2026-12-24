@@ -4,10 +4,15 @@
 
 ### Added
 
+- Added `DFilterBar`, a layout-only wrapper for filter controls in page headers or the `DDataTable` `filters` slot. It owns no filter state and ships no controls.
 - Added regression tests for the `DDataTable` action menu and toolbar and for the `DDatePicker` date-time Apply/Cancel footer.
 
 ### Changed
 
+- Deprecated `DSelectFilter`, `DStatusFilter` and `DDateRangeFilter` in favor of composing `DSelect` / `DRangeDatePicker` inside `DFilterBar`. They remain exported until the next major release.
+- `DDataTable` filter panel now expands to its content height instead of clipping at 220px.
+- Components now share one icon set (`internal/icons`, backed by `lucide-react`) instead of ten copies of inline `ClearIcon` and other duplicated SVGs; `sameValue` and `eventWithValue` helpers are shared too.
+- `lucide-react` is a regular dependency of `@digvation/ui`, so consuming projects do not install an icon pack. Icons are also available via the new `@digvation/ui/icons` entry (additive).
 - `DDataTable` toolbar keeps the filter trigger and `headerActions` on one row on narrow screens and wraps them only when space runs out.
 - `DDialog` close button has a larger touch target on mobile (40px) and keeps 32px from `sm` up.
 - `DDataTable` action menu has horizontal hover inset (`px-1.5`) and the `DDatePicker` date-time footer stays fixed below the scrolling body (both already shipped; now documented and tested).
