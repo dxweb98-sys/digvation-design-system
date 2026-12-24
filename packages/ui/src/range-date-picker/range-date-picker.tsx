@@ -424,7 +424,7 @@ function RangeDropdownContent({
 
   const summary =
     tempStart && tempEnd
-      ? `${formatDate(tempStart)} — ${formatDate(tempEnd)}`
+      ? `${formatDate(tempStart)} - ${formatDate(tempEnd)}`
       : quickType === "all_time"
         ? t("rangeDatePicker.summaryAllTime")
         : t("rangeDatePicker.summarySelect");
@@ -558,6 +558,7 @@ export function DRangeDatePicker({
       ) : null}
 
       <DDropdown
+        className="max-w-full"
         placement="bottom-end"
         contentRole="dialog"
         contentPadding={false}

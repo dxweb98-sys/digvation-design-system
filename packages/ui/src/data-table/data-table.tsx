@@ -330,8 +330,8 @@ export function DDataTable<T>({
     >
       {searchable || headerActions || filters ? (
         <div className="space-y-4 border-b border-(--color-border) px-4 py-3">
-          <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap sm:justify-between">
-            <div className="flex min-w-0 flex-1 basis-48 items-center gap-2">
+          <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               {searchable ? (
                 <DSearchInput
                   value={searchValue}
@@ -340,6 +340,7 @@ export function DDataTable<T>({
                   debounceMs={500}
                   align="left"
                   expandedWidth="260px"
+                  className="min-w-0 flex-1 sm:flex-none"
                 />
               ) : null}
               {filters ? (
@@ -348,7 +349,7 @@ export function DDataTable<T>({
                   aria-label={t("dataTable.toggleFilters")}
                   onClick={() => setShowFilters((value) => !value)}
                   className={cn(
-                    "inline-flex h-9 w-11 appearance-none items-center justify-center rounded-xl border text-sm shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
+                    "inline-flex h-9 w-11 shrink-0 appearance-none items-center justify-center rounded-xl border text-sm shadow-sm outline-none transition-all focus-visible:ring-2 focus-visible:ring-(--color-focus)/25",
                     showFilters
                       ? "border-(--color-brand) bg-(--color-brand) text-(--color-brand-foreground)"
                       : "border-(--color-border) bg-(--color-background) text-(--color-text-muted) hover:bg-(--color-surface-muted)",
@@ -359,7 +360,7 @@ export function DDataTable<T>({
               ) : null}
             </div>
             {headerActions ? (
-              <div className="flex shrink-0 items-center justify-end gap-2">
+              <div className="flex shrink-0 items-center justify-end gap-2 max-w-[60%] sm:max-w-none">
                 {headerActions}
               </div>
             ) : null}
@@ -374,7 +375,7 @@ export function DDataTable<T>({
           )}
         >
           <div className="min-h-0 overflow-hidden">
-            <div className="flex flex-wrap items-center gap-2 border-b border-(--color-border) px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-(--color-border) px-4 py-3 [&>[data-ds-component=filter-bar]]:w-full">
               {filters}
             </div>
           </div>

@@ -3,9 +3,12 @@
 ## [Unreleased]
 
 ### Changed
+- `DRangeDatePicker` summary and `DDateRangeFilter` separator use a plain hyphen instead of an em dash.
 - Motion tokens: every built-in animation and transition now reads its duration and easing from CSS variables (`--motion-duration-fast|short|base|medium|enter|slow|sheet|slower|long|shimmer`, `--motion-stagger-step`, `--motion-ease-out|in|in-out|enter|exit`) instead of hard-coded values. Effective values are unchanged. `prefers-reduced-motion` collapses every token duration to 1ms in one place; per-component reduced-motion rules stay. Override with plain CSS; the tokens are intentionally not part of `ThemeTokens`.
 
 ### Fixed
+- `DDataTable` toolbar keeps search, filter trigger and the header action on one row on narrow screens (the search field shrinks first) instead of pushing the action to a second row; the expanded filter area no longer overflows the card.
+- `DFilterBar` stacks controls full width on mobile, uses two columns on tablet and keeps the wrapping inline layout from `lg`. `DRangeDatePicker` trigger now respects a narrow container.
 - `DDialog` now unmounts when its exit animation actually ends (`animationend`) instead of after a fixed 220 ms, so exit timing follows the motion tokens (desktop no longer lingers, reduced motion closes at once). A 400 ms timer remains as a safety net when no animation runs.
 - `DDialog` mobile polish: close button centred with the title block, long titles and descriptions wrap, and body/footer respect the bottom safe area.
 
