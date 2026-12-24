@@ -47,3 +47,6 @@ export function XIcon({ size = 18, className, ...props }: IconProps) {
 export function CheckIcon({ size = 16, className, ...props }: IconProps) {
   return <svg {...baseProps(size, className)} {...props}><path d="m5 12 4 4L19 6" /></svg>;
 }
+export function MinusIcon({ size = 14, className, ...props }: IconProps) {
+  return <svg {...baseProps(size, className)} {...props}><path d="M5 12h14" /></svg>;
+}

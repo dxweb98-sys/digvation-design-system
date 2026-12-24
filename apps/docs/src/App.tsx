@@ -6,6 +6,16 @@ import {
   DAutocomplete,
   DAvatar,
   DBadge,
+  DBarList,
+  DChartFrame,
+  type ChartCompare,
+  type ChartGranularity,
+  DDonutChart,
+  DLineChart,
+  DStatCard,
+  DStatCardGroup,
+  formatCompactCurrency,
+  formatFullCurrency,
   DBreadcrumb,
   DBreadcrumbItem,
   DBreadcrumbLink,
@@ -116,6 +126,10 @@ const navItems: NavItem[] = [
     group: "Feedback",
   },
   { id: "toast", label: "Toast", group: "Feedback" },
+  { id: "stat-card", label: "DStatCard", group: "Display" },
+  { id: "chart-donut", label: "DDonutChart", group: "Display" },
+  { id: "chart-line", label: "DLineChart", group: "Display" },
+  { id: "chart-bar-list", label: "DBarList", group: "Display" },
   { id: "progress-loading", label: "DProgress / Loading", group: "Feedback" },
   { id: "skeleton", label: "DSkeleton", group: "Feedback" },
   { id: "card", label: "DCard", group: "Display" },
@@ -578,6 +592,8 @@ function FormExamples() {
           "clearable",
           "size",
           "scrollBehavior",
+          "isDateDisabled",
+          "showMonthYearPicker",
         ]}
         preview={
           <div className="preview-grid">
@@ -594,9 +610,18 @@ function FormExamples() {
               value={dateTime}
               onChange={setDateTime}
             />
+            <DDatePicker
+              label="Weekdays only, 2026"
+              hint="Click the month title to jump by month or year"
+              minDate="2026-01-01"
+              maxDate="2027-06-30"
+              isDateDisabled={(day) => day.getDay() === 0 || day.getDay() === 6}
+              value={date}
+              onChange={setDate}
+            />
           </div>
         }
-        code={`<DDatePicker value={date} onChange={setDate} />\n<DDatePicker variant="date-hour" value={dateHour} onChange={setDateHour} />\n<DDatePicker variant="date-time" value={dateTime} onChange={setDateTime} />`}
+        code={`<DDatePicker value={date} onChange={setDate} />\n<DDatePicker minDate="2026-01-01" maxDate="2027-06-30" isDateDisabled={(day) => day.getDay() === 0 || day.getDay() === 6} />\n<DDatePicker variant="date-hour" value={dateHour} onChange={setDateHour} />\n<DDatePicker variant="date-time" value={dateTime} onChange={setDateTime} />`}
       />
       <DocSection
         id="time-picker"
@@ -628,17 +653,30 @@ function FormExamples() {
         id="range-date-picker"
         title="DRangeDatePicker"
         description="Range calendar dengan quick-range selection, compact popup, apply/cancel dan close-on-scroll default."
-        props={["value", "onChange", "clearable", "size", "scrollBehavior"]}
+        props={["value", "onChange", "clearable", "size", "scrollBehavior", "minDate", "maxDate", "isDateDisabled", "disallowDisabledInRange", "showMonthYearPicker"]}
         preview={
-          <DRangeDatePicker
-            label="Report period"
-            value={range}
-            onChange={(next) =>
-              setRange({ start: next.start ?? "", end: next.end ?? "" })
-            }
-          />
+          <div className="preview-grid">
+            <DRangeDatePicker
+              label="Report period"
+              value={range}
+              onChange={(next) =>
+                setRange({ start: next.start ?? "", end: next.end ?? "" })
+              }
+            />
+            <DRangeDatePicker
+              label="Limited to 2026, no weekends in range"
+              minDate="2026-01-01"
+              maxDate="2026-12-31"
+              isDateDisabled={(day) => day.getDay() === 0 || day.getDay() === 6}
+              disallowDisabledInRange
+              value={range}
+              onChange={(next) =>
+                setRange({ start: next.start ?? "", end: next.end ?? "" })
+              }
+            />
+          </div>
         }
-        code={`<DRangeDatePicker label="Report period" value={range} onChange={setRange} />`}
+        code={`<DRangeDatePicker label="Report period" value={range} onChange={setRange} />\n<DRangeDatePicker minDate="2026-01-01" maxDate="2026-12-31" isDateDisabled={isWeekend} disallowDisabledInRange />`}
       />
       <DocSection
         id="filters"
@@ -679,6 +717,187 @@ function FormExamples() {
           </div>
         }
         code={`<DSelectFilter label="Category" options={options} value={category} onChange={setCategory} />`}
+      />
+    </>
+  );
+}
+
+const IDR = { currency: "IDR", locale: "id-ID" } as const;
+const compactIdr = (n: number) => formatCompactCurrency(n, IDR);
+const fullIdr = (n: number) => formatFullCurrency(n, IDR);
+const DAYS = ["24 Nov", "27 Nov", "1 Des", "5 Des", "9 Des", "14 Des", "19 Des", "23 Des"];
+const NOW = [420000, 610000, 540000, 880000, 1010000, 1240000, 960000, 1180000];
+const PREV = [380000, 450000, 610000, 520000, 700000, 650000, 790000, 840000];
+
+type PreviewMode = "data" | "loading" | "empty" | "error";
+
+/** Puts the data/loading/empty/error switch inside the preview, above the component it drives. */
+function StateDemo({ children }: { children: (mode: PreviewMode) => ReactNode }) {
+  const [mode, setMode] = useState<PreviewMode>("data");
+  return (
+    <div className="stack">
+      <div className="row-wrap" role="group" aria-label="Preview state">
+        {(["data", "loading", "empty", "error"] as const).map((m) => (
+          <DButton key={m} size="sm" variant={mode === m ? "primary" : "outline"} aria-pressed={mode === m} onClick={() => setMode(m)}>
+            {m}
+          </DButton>
+        ))}
+      </div>
+      {children(mode)}
+    </div>
+  );
+}
+
+const GRANULARITY_PERIOD: Record<ChartGranularity, string> = { day: "Per hari", week: "Per minggu", month: "Per bulan" };
+
+/** Trend card: tabs in the header, comparison chip in the legend row under the chart. */
+function TrendCardDemo({ mode }: { mode: "data" | "loading" | "empty" | "error" }) {
+  const [granularity, setGranularity] = useState<ChartGranularity>("day");
+  const [compare, setCompare] = useState<ChartCompare>("previous_period");
+  const previous = compare === "previous_year" ? PREV.map((v) => Math.round(v * 0.8)) : PREV;
+  const compareLabel = compare === "previous_year" ? "Tahun lalu" : "Periode lalu";
+  return (
+    <DChartFrame
+      title="Tren pendapatan"
+      period={`${GRANULARITY_PERIOD[granularity]} · 24 Nov – 23 Des 2026`}
+      granularity={granularity}
+      onGranularityChange={setGranularity}
+      loading={mode === "loading"}
+      skeleton="trend"
+      error={mode === "error"}
+    >
+      <DLineChart
+        aria-label="Tren pendapatan"
+        animate
+        empty={mode === "empty" ? "Belum ada pendapatan." : undefined}
+        formatValue={compactIdr}
+        formatTooltipValue={fullIdr}
+        compare={compare}
+        onCompareChange={setCompare}
+        series={
+          mode === "empty"
+            ? [{ id: "now", label: "Periode ini", points: [] }]
+            : [
+                { id: "now", label: "Periode ini", points: DAYS.map((label, i) => ({ label, value: NOW[i] })) },
+                { id: "prev", label: compareLabel, points: DAYS.map((label, i) => ({ label, value: previous[i] })) },
+              ]
+        }
+      />
+    </DChartFrame>
+  );
+}
+
+function StatChartExamples() {
+  return (
+    <>
+      <DocSection
+        id="stat-card"
+        title="DStatCard"
+        apiName="StatCardProps"
+        description="Kartu angka text-first. Ikon, aksen, tren dan catatan opsional dan mati secara default."
+        preview={
+          <StateDemo>
+            {(mode) => (
+            <DStatCardGroup animate>
+              <DStatCard
+                label="Pendapatan"
+                value={mode === "empty" ? "Rp 0" : "Rp 3.402.150"}
+                loading={mode === "loading"}
+                empty={mode === "empty"}
+                delta={{ direction: "up", text: "12%" }}
+                note={mode === "empty" ? "Belum ada transaksi di periode ini." : "dari periode lalu"}
+                trend={[3, 5, 4, 8, 7, 11, 9, 13]}
+                trendCompare={[4, 4, 5, 6, 6, 7, 8, 8]}
+              />
+              <DStatCard tone="emphasis" label="Pendapatan" value="Rp 3.402.150" loading={mode === "loading"} delta={{ direction: "up", text: "12%" }} note="dari periode lalu" trend={[3, 5, 4, 8, 7, 11, 9, 13]} trendCompare={[4, 4, 5, 6, 6, 7, 8, 8]} />
+              <DStatCard label="Biaya" value="Rp 1.120.000" loading={mode === "loading"} delta={{ direction: "up", text: "8%", sentiment: "negative" }} note="dari periode lalu" />
+              <DStatCard label="Pesanan" value="128" loading={mode === "loading"} delta={{ direction: "flat", text: "0%" }} note="dari periode lalu" icon={<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>} accent="mint" onClick={() => undefined} />
+            </DStatCardGroup>
+            )}
+          </StateDemo>
+        }
+        code={`<DStatCardGroup>\n  <DStatCard label="Pendapatan" value="Rp 3.402.150" delta={{ direction: "up", text: "12%" }} note="dari periode lalu" />\n  <DStatCard tone="emphasis" label="Pendapatan" value="Rp 3.402.150" />\n</DStatCardGroup>`}
+      />
+      <DocSection
+        id="chart-donut"
+        title="DDonutChart"
+        apiName="DonutChartProps"
+        description="Cincin tebal bersegmen, legenda di bawah dengan petunjuk gulir."
+        preview={
+          <StateDemo>
+            {(mode) => (
+            <DChartFrame title="Komposisi pembayaran" period="24 Nov – 23 Des 2026" loading={mode === "loading"} skeleton="composition" error={mode === "error"} className="max-w-sm">
+              <DDonutChart
+                aria-label="Komposisi pembayaran"
+                animate
+                empty={mode === "empty" ? "Belum ada pembayaran." : undefined}
+                segments={
+                  mode === "empty"
+                    ? []
+                    : [
+                        { id: "cash", label: "Tunai", value: 2902600, valueLabel: compactIdr(2902600), fullValueLabel: fullIdr(2902600) },
+                        { id: "bank", label: "Transfer bank", value: 400000, tone: "yellow", valueLabel: compactIdr(400000), fullValueLabel: fullIdr(400000) },
+                        { id: "qris", label: "QRIS", value: 99550, tone: "coral", valueLabel: compactIdr(99550), fullValueLabel: fullIdr(99550) },
+                        { id: "edc", label: "Kartu debit", value: 64000, tone: "mint", valueLabel: compactIdr(64000), fullValueLabel: fullIdr(64000) },
+                        { id: "ewallet", label: "E-wallet", value: 31000, tone: "lavender", valueLabel: compactIdr(31000), fullValueLabel: fullIdr(31000) },
+                        { id: "voucher", label: "Voucher", value: 0, tone: "sky", valueLabel: compactIdr(0) },
+                      ]
+                }
+                total={{ label: "Total", value: compactIdr(3497150) }}
+              />
+            </DChartFrame>
+            )}
+          </StateDemo>
+        }
+        code={`<DDonutChart aria-label="Komposisi pembayaran" segments={segments} total={{ label: "Total", value: formatCompactCurrency(total, { currency, locale }) }} />`}
+      />
+      <DocSection
+        id="chart-line"
+        title="DLineChart"
+        apiName="LineChartProps"
+        description="Kurva monotone, seri pembanding putus-putus, tooltip menempel di titik aktif."
+        preview={
+          <StateDemo>
+            {(mode) => (
+            <TrendCardDemo mode={mode} />
+            )}
+          </StateDemo>
+        }
+        code={`<DChartFrame title="Tren pendapatan" period="Per hari · 24 Nov – 23 Des 2026" granularity={granularity} onGranularityChange={setGranularity}>\n  <DLineChart aria-label="Tren pendapatan" formatValue={compact} compare={compare} onCompareChange={setCompare} compareOptions={["none", "previous_period"]} series={[{ id: "now", label: "Periode ini", points }, { id: "prev", label: "Periode lalu", points: previous }]} />\n</DChartFrame>`}
+      />
+      <DocSection
+        id="chart-bar-list"
+        title="DBarList"
+        apiName="BarListProps"
+        description="Blok sorotan peringkat 1, satu bar porsi bertumpuk, lalu daftar peringkat 2 dst. yang bisa digulir."
+        preview={
+          <StateDemo>
+            {(mode) => (
+            <DChartFrame title="Layanan terlaris" period="Berdasarkan pendapatan · 24 Nov – 23 Des 2026" loading={mode === "loading"} skeleton="services" error={mode === "error"} className="max-w-sm">
+              <DBarList
+                aria-label="Layanan terlaris"
+                animate
+                empty={mode === "empty" ? "Belum ada layanan terjual." : undefined}
+                valueFormat={compactIdr}
+                maxHeight={150}
+                items={
+                  mode === "data" || mode === "error"
+                    ? [
+                        { id: "color", label: "Hair coloring", value: 1200000, secondaryLabel: "4 kali", delta: { direction: "up", text: "18%" } },
+                        { id: "cut", label: "Potong rambut", value: 900000, secondaryLabel: "9 kali" },
+                        { id: "cream", label: "Creambath", value: 375000, secondaryLabel: "5 kali" },
+                        { id: "mani", label: "Manicure", value: 240000, secondaryLabel: "3 kali" },
+                        { id: "pedi", label: "Pedicure", value: 200000, secondaryLabel: "2 kali" },
+                        { id: "spa", label: "Hair spa", value: 150000, secondaryLabel: "1 kali" },
+                      ]
+                    : []
+                }
+              />
+            </DChartFrame>
+            )}
+          </StateDemo>
+        }
+        code={`<DBarList aria-label="Layanan terlaris" items={items /* rank 1 may carry delta: { direction: "up", text: "18%" } */} valueFormat={compact} maxHeight={150} />`}
       />
     </>
   );
@@ -962,6 +1181,13 @@ function DisplayExamples() {
               <DBadge variant="danger">Danger</DBadge>
               <DBadge variant="outline">Outline</DBadge>
             </div>
+            <div className="row-wrap" aria-label="Soft status tones">
+              <DBadge variant="success" tone="soft" dot>Aktif</DBadge>
+              <DBadge variant="warning" tone="soft" dot>Draf</DBadge>
+              <DBadge variant="danger" tone="soft" dot>Dibatalkan</DBadge>
+              <DBadge variant="info" tone="soft" dot>Dipesan</DBadge>
+              <DBadge variant="default" tone="soft" dot>Nonaktif</DBadge>
+            </div>
             <DAlert variant="success" title="Saved">
               Project configuration has been updated.
             </DAlert>
@@ -970,7 +1196,7 @@ function DisplayExamples() {
             </DInfoNote>
           </div>
         }
-        code={`<DBadge variant="success" dot>Active</DBadge>\n<DAlert variant="success" title="Saved">Updated.</DAlert>`}
+        code={`<DBadge variant="success" tone="soft" dot>Aktif</DBadge>\n<DBadge variant="success" dot>Active</DBadge>\n<DAlert variant="success" title="Saved">Updated.</DAlert>`}
       />
       <DocSection
         id="progress-loading"
@@ -1584,6 +1810,7 @@ export function App() {
             <ActionExamples />
             <FormExamples />
             <DisplayExamples />
+            <StatChartExamples />
             <ToastExample />
             <OverlayExamples />
             <footer className="docs-footer">

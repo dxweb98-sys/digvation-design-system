@@ -1,7 +1,9 @@
 // Canonical Digvation UI public API. One implementation per component.
 export { cn } from './cn';
 export { DAlert, type AlertProps, type AlertVariant } from './alert';
-export { DBadge, type BadgeProps, type BadgeVariant } from './badge';
+export { DBadge, type BadgeProps, type BadgeTone, type BadgeVariant } from './badge';
+export { DStatCard, DStatCardGroup, type StatCardProps, type StatCardGroupProps, type StatCardTone, type StatAccent, type StatCardDelta, type StatDeltaDirection, type StatDeltaSentiment } from './stat-card';
+export * from './chart';
 export { DButton, type ButtonProps, type ButtonVariant, type ButtonSize } from './button';
 export { DCard, DCardContent, DCardFooter, DCardHeader, type CardProps, type CardVariant } from './card';
 export { DCheckbox, type CheckboxProps } from './checkbox';
