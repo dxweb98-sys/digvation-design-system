@@ -424,7 +424,7 @@ function RangeDropdownContent({
 
   const summary =
     tempStart && tempEnd
-      ? `${formatDate(tempStart)} — ${formatDate(tempEnd)}`
+      ? `${formatDate(tempStart)} - ${formatDate(tempEnd)}`
       : quickType === "all_time"
         ? t("rangeDatePicker.summaryAllTime")
         : t("rangeDatePicker.summarySelect");

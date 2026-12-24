@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- `DRangeDatePicker` summary and `DDateRangeFilter` separator use a plain hyphen instead of an em dash.
 - Motion tokens: every built-in animation and transition now reads its duration and easing from CSS variables (`--motion-duration-fast|short|base|medium|enter|slow|sheet|slower|long|shimmer`, `--motion-stagger-step`, `--motion-ease-out|in|in-out|enter|exit`) instead of hard-coded values. Effective values are unchanged. `prefers-reduced-motion` collapses every token duration to 1ms in one place; per-component reduced-motion rules stay. Override with plain CSS; the tokens are intentionally not part of `ThemeTokens`.
 
 ### Fixed
